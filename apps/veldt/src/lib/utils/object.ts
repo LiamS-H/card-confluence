@@ -13,3 +13,5 @@ export function deepAssign(target: any, source: any) {
 		}
 	}
 }
+export const typedEntries = <T extends object>(o: T) =>
+	Object.entries(o) as [keyof T, T[keyof T]][];

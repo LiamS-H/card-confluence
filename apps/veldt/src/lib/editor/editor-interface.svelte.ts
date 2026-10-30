@@ -1,16 +1,14 @@
 import * as Y from 'yjs';
-import { DeckCardInterface } from '$lib/sync/use-deck-cards.svelte';
-import type { DeckStruct } from '@repo/schema-sync';
+import { DeckCardInterface } from '$lib/sync/deck-card-interface.svelte';
+import { DeckLedger, type DeckStruct, type LedgerOnUpdateCallback } from '@repo/schema-sync';
 import { getContext, setContext } from 'svelte';
 import { type TagDocStateOnParsedCallback, TagDocState } from '$lib/editor/tag-doc.svelte';
-
-import { type View } from 'codemirror-lang-veldt-deck';
-import { DEFAULT_VIEW_ID, PRESET_VIEWS, type VirtualView } from './view.svelte';
-import { SvelteMap } from 'svelte/reactivity';
-import { TagQuery } from '$lib/editor/tags.svelte';
-
 import type { VeldtSettings } from '$lib/settings';
-import type { DeepPartial } from '$lib/utils/object';
+import { typedEntries, type DeepPartial } from '$lib/utils/object';
+import { ViewStateInterface } from './view-state.svelte';
+import { sync_client } from '$lib/sync/client';
+import type { DeckSettings } from '@repo/schema-sync/src/deck-settings';
+import { settings } from 'node:cluster';
 
 const DECK_CARD_INTERFACE_KEY = Symbol('deck_card_interface');
 
@@ -18,55 +16,55 @@ export class DeckEditInterface {
 	private deck_card_interface: DeckCardInterface;
 	private tag_doc_state: TagDocState;
 
-	private base_views: Record<string, VirtualView>;
-	private defualt_view_id = DEFAULT_VIEW_ID;
-	private _active_view_id: string = $state('');
-
-	private doc_view_tags: Map<string, TagQuery> = new SvelteMap();
+	private view_state: ViewStateInterface;
+	private ledger: DeckLedger;
+	private _settings: DeckSettings = $state() as DeckSettings;
+	private _format: string | null = $state(null);
+	private deck_struct: DeckStruct;
 
 	constructor(deck: DeckStruct) {
-		this.base_views = PRESET_VIEWS;
-		this.deck_card_interface = new DeckCardInterface(deck);
-		this.defualt_view_id = this.defualt_view_id;
-
-		if (!deck.doc) {
-			deck.set('doc', new Y.Text(''));
+		if (!deck.get('document')) {
+			deck.set('document', new Y.Text(''));
 		}
+		const ytext = deck.get('document') as Y.Text;
+		this.deck_struct = deck;
 
-		const ytext = deck.get('doc') as Y.Text;
-
+		this.view_state = new ViewStateInterface(
+			() => this.ledger,
+			() => this.tag_doc_state.parsed
+		);
+		this.deck_card_interface = new DeckCardInterface(() => this.ledger);
+		// TODO, replace with actual replica id
+		this.ledger = new DeckLedger(deck, sync_client.doc, 'test', {
+			onUpdate: (...p) => this.on_ledger_update(...p)
+		});
 		this.tag_doc_state = new TagDocState(ytext, (...p) => this.on_doc_parsed(...p));
+
+		const settings_struct = deck.get('settings');
+		this._settings = settings_struct.toJSON();
+		settings_struct.observe((e) => {
+			for (const key of e.keysChanged) {
+				//@ts-expect-error; it's ok to assign non setting values. Maybe in the future we can add schema validation
+				this._settings[key] = deck.get('settings').get(key);
+			}
+		});
+
+		this._format = deck.get('format');
+		deck.observe((e) => {
+			if (e.keysChanged.has('format')) {
+				this._format = deck.get('format');
+			}
+		});
+		// TODO: cleanup observers
 	}
 
-	private on_doc_parsed: TagDocStateOnParsedCallback = (deck, eager) => {
-		for (const [key, view_tag] of this.doc_view_tags.entries()) {
-			if (view_tag.tag.object === 'tag') {
-				const deck_tag = deck.objects.get(key);
-				if (!deck_tag || deck_tag.object !== 'tag') {
-					view_tag.destroy?.();
-					this.doc_view_tags.delete(key);
-				}
-				continue;
-			}
-		}
-		for (const [key, deck_tag] of deck.objects.entries()) {
-			if (deck_tag.object !== 'tag') continue;
-			const view_tag = this.doc_view_tags.get(key);
-			if (view_tag && view_tag.tag.query === deck_tag.query) {
-				continue;
-			}
-			if (view_tag) {
-				view_tag.destroy?.();
-			}
-			this.doc_view_tags.set(
-				key,
-				new TagQuery({ ...deck_tag, query: deck_tag.query }, eager ?? false)
-			);
-		}
+	private on_ledger_update: LedgerOnUpdateCallback = (...props) => {
+		this.view_state.handle_ledger_update(...props);
+		this.deck_card_interface.handle_ledger_update(...props);
+	};
 
-		if (!this.view_ids.includes(this._active_view_id)) {
-			this._active_view_id = this.defualt_view_id;
-		}
+	private on_doc_parsed: TagDocStateOnParsedCallback = (...props) => {
+		this.view_state.handle_tag_doc_update(...props);
 	};
 
 	get cards() {
@@ -77,45 +75,19 @@ export class DeckEditInterface {
 		return this.tag_doc_state;
 	}
 
-	get view_tags() {
-		return this.doc_view_tags;
+	get view() {
+		return this.view_state;
 	}
 
-	get_view(view_id: string): View | VirtualView {
-		const deck = this.tag_doc_state.parsed;
-		if (deck.views.some((p) => p.toLowerCase() === view_id.toLowerCase())) {
-			return deck.objects.get(view_id) as View;
+	get settings(): DeckSettings {
+		return this._settings;
+	}
+
+	public set_settings(new_settings: Partial<DeckSettings>) {
+		const settings_struct = this.deck_struct.get('settings');
+		for (const [key, value] of typedEntries(new_settings)) {
+			settings_struct.set(key, value ?? null);
 		}
-		return this.base_views[view_id];
-	}
-
-	get view_ids(): string[] {
-		if (!this.tag_doc_state) return [];
-		const doc_views_keys = this.tag_doc_state.parsed.views;
-		const preset_keys = new Set(Object.keys(this.base_views));
-		for (const doc_key of doc_views_keys) {
-			const lower_doc_key = doc_key.toLowerCase();
-			if (preset_keys.has(lower_doc_key)) {
-				preset_keys.delete(lower_doc_key);
-			}
-		}
-		return [...doc_views_keys, ...preset_keys];
-	}
-
-	set_active_view(id: string) {
-		if (!this.view_ids.includes(id)) {
-			return;
-		}
-		this._active_view_id = id;
-	}
-
-	get active_view() {
-		return this._active_view_id;
-	}
-
-	get settings() {
-		// TODO: replace with either yjs, or codemirror docstate
-		return { singleton: true, sideboard: false, commander: true };
 	}
 
 	get settings_overrides() {

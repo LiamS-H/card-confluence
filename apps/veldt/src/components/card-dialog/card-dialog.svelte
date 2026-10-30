@@ -30,29 +30,30 @@
 		class="h-11/12 max-h-11/12 w-full min-w-48 p-0 sm:min-w-xl md:min-w-3xl lg:min-w-5xl"
 	>
 		{#if card}
-			{#if card.loading}
+			{@const response = card.state}
+			{#if response.loading}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card Loading</Dialog.Title>
 				<Dialog.Description class="sr-only"
 					>Info for a card you selected is currently loading.</Dialog.Description
 				>
 				<CardInfoSkeleton />
-			{:else if card.error}
+			{:else if response.error}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card Error</Dialog.Title>
-				<Dialog.Description class="sr-only">{card.message}</Dialog.Description>
-				<CardInfoError message={card.message} />
+				<Dialog.Description class="sr-only">{response.message}</Dialog.Description>
+				<CardInfoError message={response.message} />
 			{:else}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card</Dialog.Title>
-				<Dialog.Description class="sr-only">{card.result.name}</Dialog.Description>
+				<Dialog.Description class="sr-only">{response.result.name}</Dialog.Description>
 				{const print_index = $derived.by(() => {
 					if (!print_id) return -1;
 					const key = uuid_key(print_id);
-					return card.result.prints.findIndex((s) => {
+					return response.result.prints.findIndex((s) => {
 						return uuid_key(s.scryfall_id) === key;
 					});
 				})}
 
 				<div class="h-full max-h-full overflow-y-auto">
-					<CardInfo card={card.result} {print_index} />
+					<CardInfo card={response.result} {print_index} />
 				</div>
 			{/if}
 		{/if}

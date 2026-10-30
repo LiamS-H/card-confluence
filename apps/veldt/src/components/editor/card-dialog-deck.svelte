@@ -10,7 +10,7 @@
 	import * as Dialog from '$components/ui/dialog';
 	import { use_deck_edit } from '$lib/editor';
 	import { Button } from '$components/ui/button';
-	import { string_to_uuid, uuid_key, type UUIDString } from '$lib/utils/uuid';
+	import { string_to_uuid, uuid_key } from '$lib/utils/uuid';
 	import { type DeckZone } from '@repo/schema-sync';
 	import CardOptionsDeck from './card-options-deck.svelte';
 	import CardOptionsDeckFull from './card-options-deck-full.svelte';
@@ -43,8 +43,11 @@
 	const [matched_tags, unmatched_tags] = $derived.by(() => {
 		const matched_tags = [];
 		const unmatched_tags = [];
-		for (const tag of deck.view_tags.values()) {
-			if (tag.matches(url_card as UUIDString)) {
+		for (const tag of deck.tag_doc.parsed.objects.values()) {
+			if (tag.object !== 'tag') continue;
+			const mem = deck.view.get_view_tag(tag.scope ? tag.scope + ':' + tag.label : tag.label);
+			if (!mem || !oracle_id) continue;
+			if (mem.has(oracle_id)) {
 				matched_tags.push(tag);
 			} else {
 				unmatched_tags.push(tag);
@@ -60,31 +63,32 @@
 		class="h-11/12 max-h-11/12 w-full min-w-48 p-0 sm:min-w-xl md:min-w-3xl lg:min-w-5xl"
 	>
 		{#if card}
-			{#if card.loading}
+			{@const response = card.state}
+			{#if response.loading}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card Loading</Dialog.Title>
 				<Dialog.Description class="sr-only"
 					>Info for a card you selected is currently loading.</Dialog.Description
 				>
 				<CardInfoLoading />
-			{:else if card.error}
+			{:else if response.error}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card Error</Dialog.Title>
-				<Dialog.Description class="sr-only">{card.message}</Dialog.Description>
-				<CardInfoError message={card.message} />
+				<Dialog.Description class="sr-only">{response.message}</Dialog.Description>
+				<CardInfoError message={response.message} />
 			{:else}
 				<Dialog.Title tabindex={-1} class="sr-only">Selected Card</Dialog.Title>
-				<Dialog.Description class="sr-only">{card.result.name}</Dialog.Description>
+				<Dialog.Description class="sr-only">{response.result.name}</Dialog.Description>
 				{const print_index = $derived.by(() => {
 					if (!print_id) return -1;
 					const key = uuid_key(print_id);
-					return card.result.prints.findIndex((s) => {
+					return response.result.prints.findIndex((s) => {
 						return uuid_key(s.scryfall_id) === key;
 					});
 				})}
 
-				{const active_print = $derived(card.result.prints[print_index] ?? null)}
+				{const active_print = $derived(response.result.prints[print_index] ?? null)}
 
 				<div class="flex h-full max-h-full flex-col overflow-y-auto pb-20">
-					<CardInfo card={card.result} {print_index} />
+					<CardInfo card={response.result} {print_index} />
 					<div class="w-full border-t"></div>
 					<Accordion.Root bind:value={deck_accordion_value} type="multiple">
 						<Accordion.Item value="tags">
@@ -93,7 +97,7 @@
 								<ul class="flex flex-wrap gap-1">
 									{#each matched_tags as tag}
 										<Button variant="full" intent="secondary" size="xs">
-											{tag.tag.label}
+											{tag.label}
 											-
 										</Button>
 									{/each}
@@ -101,7 +105,7 @@
 								<ul class="flex flex-wrap gap-1">
 									{#each unmatched_tags as tag}
 										<Button size="xs">
-											{tag.tag.label}
+											{tag.label}
 											+
 										</Button>
 									{/each}
@@ -113,7 +117,7 @@
 							<Accordion.Item value="manage-counts">
 								<Accordion.Trigger>Deck Counts</Accordion.Trigger>
 								<Accordion.Content class="flex flex-col gap-2">
-									<CardOptionsDeckFull card={card.result} print={active_print} />
+									<CardOptionsDeckFull card={response.result} print={active_print} />
 								</Accordion.Content>
 							</Accordion.Item>
 						{/if}
@@ -123,13 +127,13 @@
 				<div class="absolute bottom-0 flex w-full justify-between">
 					<CardOptionsDeck
 						zone="mainboard"
-						card={card.result}
+						card={response.result}
 						print={active_print}
 						variant="img-full"
 					/>
 					{#if deck.settings.commander && active_print !== null && url_card !== null && url_print !== null}
 						{const counts = $derived(deck.cards.get_card_counts(url_card))}
-						{#if counts.commander === 0 && card.result.commander}
+						{#if counts.commander === 0 && response.result.commander}
 							<Button
 								onclick={() => {
 									for (const zone in counts) {

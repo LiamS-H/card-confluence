@@ -165,7 +165,7 @@
 								{/each}
 							</ul>
 							<span class="text-muted-foreground uppercase">
-								{ruling.published_at}
+								{new Date(ruling.published_at).toDateString()}
 								{ruling.source}
 							</span>
 						</li>

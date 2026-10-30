@@ -1,20 +1,18 @@
 <script lang="ts">
+	import DeckMetaCard from '$components/deck-meta-card.svelte';
+	import { use_decks } from '$lib';
+	import NewDeckButton from '$components/new-deck-button.svelte';
+
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button } from '$components/ui/button';
-	import DeckMetaCard from '$components/deck-meta-card.svelte';
-	import { sync_client } from '$lib/sync/client';
-	import { use_decks } from '$lib';
 
 	const decks = use_decks();
 </script>
 
-<Button
-	onclick={() => {
-		const id = sync_client.create_deck();
+<NewDeckButton
+	oncreate={(id) => {
 		goto(resolve(`/decks/guest/${id}/edit`));
-		// redirect to new_deck
-	}}>New</Button
+	}}>new +</NewDeckButton
 >
 
 {#each decks.ids as id (id)}

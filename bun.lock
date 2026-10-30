@@ -144,6 +144,9 @@
       "dependencies": {
         "yjs": "^13.6",
       },
+      "devDependencies": {
+        "@types/bun": "^1.2.0",
+      },
     },
     "packages/scryfall_ts_bindings": {
       "name": "scryfall-ts-bindings",

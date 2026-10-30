@@ -16,7 +16,11 @@ import { cardconfluenceWithContext } from 'codemirror-lang-cardconfluence';
 import { yCollab } from 'y-codemirror.next';
 import { veldtSetup } from '$lib/codemirror';
 
-export type TagDocStateOnParsedCallback = (parsed: VeldtDeckParsed, eager?: boolean) => void;
+export type TagDocStateOnParsedCallback = (
+	parsed: VeldtDeckParsed,
+	/** Is true the first time the deck is parsed. */
+	first_parse?: boolean
+) => void;
 
 export class TagDocState {
 	private _doc_parsed = $state<VeldtDeckParsed>() as VeldtDeckParsed;

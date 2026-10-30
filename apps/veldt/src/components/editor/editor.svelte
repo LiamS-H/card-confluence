@@ -68,27 +68,28 @@
 
 <div class="flex h-full flex-col gap-2">
 	<div class="flex items-center gap-4">
-		{#if deck_interface.settings.commander && deck_interface.cards.commander.length === 0}
-			<button role="dialog" class="aspect-5/7 w-50">
-				<div class="flex h-full w-full items-center justify-center border border-dashed">
-					<span>+ commander</span>
-				</div>
-			</button>
-		{/if}
-		{#each deck_interface.cards.commander as commander}
-			<ResultCard
-				variant={'img-full'}
-				width="200px"
-				result={{
-					oracle_id: string_to_uuid(commander.oracle_id) as Uint8Array,
-					matched_prints: string_to_uuid(commander.instances[0].scryfall_id) as Uint8Array
-				}}
-			>
-				{#snippet options(props)}
-					<CardOptionsDeck zone="commander" {...props} />
-				{/snippet}
-			</ResultCard>
-		{/each}
+		<!-- {#if deck_interface.settings.commander && deck_interface.cards.commander.length === 0} -->
+		<!-- 	<button role="dialog" class="aspect-5/7 w-50"> -->
+		<!-- 		<div class="flex h-full w-full items-center justify-center border border-dashed"> -->
+		<!-- 			<span>+ commander</span> -->
+		<!-- 		</div> -->
+		<!-- 	</button> -->
+		<!-- {/if} -->
+		<!-- TODO: Make commander not obey the regular view zones logic and keep the list of commanders separate from the calculated views -->
+		<!-- {#each deck_interface.cards.commander as commander} -->
+		<!-- 	<ResultCard -->
+		<!-- 		variant={'img-full'} -->
+		<!-- 		width="200px" -->
+		<!-- 		result={{ -->
+		<!-- 			oracle_id: string_to_uuid(commander.oracle_id) as Uint8Array, -->
+		<!-- 			matched_prints: string_to_uuid(commander.instances[0].scryfall_id) as Uint8Array -->
+		<!-- 		}} -->
+		<!-- 	> -->
+		<!-- 		{#snippet options(props)} -->
+		<!-- 			<CardOptionsDeck zone="commander" {...props} /> -->
+		<!-- 		{/snippet} -->
+		<!-- 	</ResultCard> -->
+		<!-- {/each} -->
 		<div class="flex">
 			<Input
 				placeholder="Unnamed Deck"

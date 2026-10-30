@@ -84,17 +84,18 @@
 				style:height={previewH ? `${previewH}px` : undefined}
 			>
 				<Card.Body class="relative flex flex-1 justify-center p-0 [direction:ltr]">
-					{#if response.loading}
+					{#if response.state.loading}
 						<span>loading</span>
-					{:else if response.error}
-						<span>{response.message}</span>
-					{:else if response.result.rows.length === 0}
+					{:else if response.state.error}
+						<span>{response.state.message}</span>
+					{:else if response.state.result.rows.length === 0}
 						<span>0 results</span>
 					{:else}
+						{@const data = response.state.result.rows}
 						<div class="relative h-full w-full min-w-96">
 							<div class="absolute inset-0 overflow-y-scroll">
 								<VirtualGrid
-									length={response.result.rows.length}
+									length={response.state.result.rows.length}
 									columns={previewColumns}
 									overscan={2}
 								>
@@ -103,7 +104,7 @@
 											<ResultCard
 												{variant}
 												width="100%"
-												result={response.result.rows.at(index) as QueryResultRow}
+												result={data.at(index) as QueryResultRow}
 												key={`${viewportRow}-${col}`}
 												{options}
 											/>

@@ -61,12 +61,12 @@
 		<Search doc={query} {onDocChange} />
 		<div class=" flex justify-between">
 			<div class="flex items-center px-2">
-				{#if response.loading}
+				{#if response.state.loading}
 					<p>Loading...</p>
-				{:else if response.error}
-					<p>Error: {response.message}</p>
+				{:else if response.state.error}
+					<p>Error: {response.state.message}</p>
 				{:else}
-					<p>{response.result.rows.length} cards</p>
+					<p>{response.state.result.rows.length} cards</p>
 				{/if}
 			</div>
 			<div class="flex flex-1 items-center px-2">
@@ -80,13 +80,14 @@
 				/>
 			</div>
 
-			{#if !response.loading && !response.error}{/if}
+			{#if !response.state.loading && !response.state.error}{/if}
 		</div>
 	</div>
-	{#if !response.loading && !response.error}
+	{const state = $derived(response.state)}
+	{#if !state.loading && !state.error}
 		<VirtualGrid
 			itemHeight={variant === 'img-full' ? undefined : 40}
-			length={response.result.rows.length}
+			length={state.result.rows.length}
 			columns={card_columns}
 			overscan={10}
 		>
@@ -94,7 +95,7 @@
 				<div class="p-1">
 					<ResultCard
 						{variant}
-						result={response.result.rows.at(index) as QueryResultRow}
+						result={state.result.rows.at(index) as QueryResultRow}
 						key={`${viewportRow}-${col}`}
 						width="100%"
 					/>

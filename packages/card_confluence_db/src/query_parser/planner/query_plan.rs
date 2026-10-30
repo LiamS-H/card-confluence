@@ -103,6 +103,11 @@ fn build_unique_cards(
             sort_exprs.push(col(&first_col).sort(ascending.unwrap_or(false), false));
             sort_exprs.push(col("cards.name").sort(true, true));
         }
+        "uuid" => {
+            // We ignore ascending descending here, it will prevent some errors and hopefully won't
+            // lead to too much confusion.
+            sort_exprs.push(col("cards.oracle_id").sort(true, true));
+        }
         other => return Err(PlanError(format!("Unknown order field: {other}"))),
     }
 

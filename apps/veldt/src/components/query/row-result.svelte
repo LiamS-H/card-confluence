@@ -22,18 +22,18 @@
 	const { card } = $derived(use_card(() => result.oracle_id, 100, key));
 </script>
 
-{#if card.loading}
+{#if card.state.loading}
 	{@render loading()}
-{:else if card.error}
-	{@render error({ message: card.message })}
+{:else if card.state.error}
+	{@render error({ message: card.state.message })}
 {:else}
-	{const print = $derived(card.result.prints.find((p) => match_print(result, p.scryfall_id)))}
+	{const print = $derived(card.state.result.prints.find((p) => match_print(result, p.scryfall_id)))}
 
 	{#if print}
-		{@render success({ card: card.result, print })}
+		{@render success({ card: card.state.result, print })}
 	{:else}
 		{@render error({
-			message: `${card.result.name}, ${result.matched_prints} Couldn't find matching print`
+			message: `${card.state.result.name}, ${result.matched_prints} Couldn't find matching print`
 		})}
 	{/if}
 {/if}

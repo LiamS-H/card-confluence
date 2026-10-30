@@ -1,4 +1,5 @@
 <script lang="ts">
+	// TODO: This is bad design, there should really be an editable prop which toggles the option props.
 	import { resolve } from '$app/paths';
 	import { use_deck_meta } from '$lib';
 	import { Button } from '$components/ui/button';
@@ -15,7 +16,7 @@
 {:else}
 	<div>
 		<a href={resolve(`/decks/guest/${id}${edit ? '/edit' : ''}`)}>
-			{deck.deck.title || 'Untitled Deck'}
+			{deck.data.title || 'Untitled Deck'}
 		</a>
 		<Button intent="destructive" onclick={delete_deck}>delete</Button>
 	</div>

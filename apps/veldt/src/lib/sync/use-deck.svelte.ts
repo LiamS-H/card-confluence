@@ -1,4 +1,4 @@
-import type { DeckStruct, DeckSerialized } from '@repo/schema-sync';
+import type { DeckStruct } from '@repo/schema-sync';
 import { sync_client } from './client';
 import * as Y from 'yjs';
 
@@ -6,8 +6,10 @@ export function use_deck_meta(id: () => string) {
 	const root = sync_client.decks_root;
 	let deck = $state<DeckStruct | undefined>(root.get(id()));
 
-	const out = $derived<{ error: string } | { error: null; deck: DeckSerialized }>(
-		deck ? { deck: deck.toJSON(), error: null } : { error: 'Deck not found' }
+	const out = $derived<{ error: string } | { error: null; data: { title: string } }>(
+		deck
+			? { data: { title: deck.get('title').toJSON() }, error: null }
+			: { error: 'Deck not found' }
 	);
 
 	$effect(() => {

@@ -30,7 +30,6 @@
 			params.delete('q');
 		}
 
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(`${page.url.pathname}/?${params.toString()}`, {
 			keepFocus: true,
 			noScroll: true,
@@ -68,12 +67,12 @@
 		<Search doc={search_query} {onDocChange} />
 		<div class="flex justify-between pt-px">
 			<div class="flex items-center px-2">
-				{#if response.loading}
+				{#if response.state.loading}
 					<p>Loading...</p>
-				{:else if response.error}
-					<p>Error: {response.message}</p>
+				{:else if response.state.error}
+					<p>Error: {response.state.message}</p>
 				{:else}
-					<p>{response.result.rows.length} cards</p>
+					<p>{response.state.result.rows.length} cards</p>
 				{/if}
 			</div>
 			<div class="flex flex-1 items-center px-2">
@@ -98,20 +97,18 @@
 					{zone}
 				</Button>
 			</div>
-
-			{#if !response.loading && !response.error}{/if}
 		</div>
 	</div>
-	{#if !response.loading && !response.error}
+	{#if !response.state.loading && !response.state.error}
 		<VirtualGrid
 			itemHeight={variant === 'img-full' ? undefined : 40}
-			length={response.result.rows.length}
+			length={response.state.result.rows.length}
 			columns={card_columns}
 			overscan={10}
 		>
 			{#snippet item({ index, viewportRow, col })}
 				<div class={`${variant === 'img' ? 'p-1' : 'px-1'}`}>
-					{const result = response.result.rows.at(index) as QueryResultRow}
+					{const result = response.state.result.rows.at(index) as QueryResultRow}
 					{const in_deck = $derived(
 						deck.cards.get_card_counts(uuid_to_string(result.oracle_id))[
 							zone === 'mainboard' ? zone : 'total'

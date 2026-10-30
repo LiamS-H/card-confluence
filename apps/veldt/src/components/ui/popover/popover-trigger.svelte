@@ -7,7 +7,7 @@
 		child: child_comp,
 		children,
 		...restProps
-	}: PopoverPrimitive.TriggerProps & ButtonProps = $props();
+	}: PopoverPrimitive.TriggerProps & Omit<ButtonProps, 'children'> = $props();
 </script>
 
 <PopoverPrimitive.Trigger bind:ref data-slot="popover-trigger" {...restProps}>

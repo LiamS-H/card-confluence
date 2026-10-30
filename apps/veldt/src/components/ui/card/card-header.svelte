@@ -16,7 +16,7 @@
 
 <div
 	bind:this={ref}
-	class={cn('flex h-10 items-center justify-center', cardVariants({ intent }), className)}
+	class={cn('flex h-10 items-center justify-center border-2', cardVariants({ intent }), className)}
 	{...restProps}
 >
 	{@render children?.()}

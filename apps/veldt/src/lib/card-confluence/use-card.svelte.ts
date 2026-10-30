@@ -1,5 +1,4 @@
-import { query_client } from '$lib';
-import { uuid_key } from '$lib/utils/uuid';
+import { query_client, type CardResponse } from '$lib';
 import type { Card } from '@card-confluence/wasm-browser';
 
 export function use_card(
@@ -14,16 +13,16 @@ export function use_card(
 	$effect(() => {
 		query_client.track_invalidations();
 		if (debounce) {
-			timeout = setTimeout(() => query_client.ensure_card(id, key), debounce);
+			timeout = setTimeout(() => query_client.request_card(id, key), debounce);
 		} else {
-			query_client.ensure_card(id, key);
+			query_client.request_card(id, key);
 		}
 		return () => clearTimeout(timeout);
 	});
 
 	return {
-		get card() {
-			return query_client.cards.get(uuid_key(id)) ?? { loading: true, error: false };
+		get card(): CardResponse {
+			return query_client.card_slot(id);
 		}
 	};
 }

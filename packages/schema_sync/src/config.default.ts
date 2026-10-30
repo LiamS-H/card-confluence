@@ -14,8 +14,6 @@ view main {
     tag creature [t:instant],
     tag permanent [-t:enchantment -t:creature -t:artifact is:permanent],
 }
-
-tag removal
 `
 		}
 	}

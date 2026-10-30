@@ -1,3 +1,4 @@
+// TODO: Separate singleton and wasm management from cache management
 import { browser, dev } from '$app/environment';
 import QueryWorker from '$lib/card-confluence/query-worker?worker';
 import type {
@@ -12,7 +13,6 @@ import {
 	QueryReqChannel,
 	QueryResChannel
 } from '$lib/card-confluence/channels';
-import { SvelteMap } from 'svelte/reactivity';
 import { cache_get, cache_clear, type CacheKey } from './cache';
 import { tableFromIPC } from '@uwdata/flechette';
 import type {
@@ -28,7 +28,6 @@ import { uuid_key, type UUIDKey } from '$lib/utils/uuid';
 import { compare_metadata, get_opfs_metadata, get_remote_metadata } from './db-meta';
 import { PUBLIC_PARQUET_LATEST } from '$env/static/public';
 import { QueryResultArrayBufferView } from './query-result';
-import type { RelativeIndexable } from '$lib/utils/array';
 
 export type { Print };
 
@@ -39,7 +38,7 @@ export interface QueryResultRow {
 }
 
 export interface QueryResult {
-	rows: RelativeIndexable<QueryResultRow>;
+	rows: QueryResultArrayBufferView;
 }
 
 export interface QueryRequest {
@@ -62,16 +61,30 @@ type ClientResponse<T> =
 			result: T;
 	  };
 
-export type QueryResponse = ClientResponse<QueryResult>;
+export type QueryResponse = Slot<QueryResult>;
 
 export type DetailedCard = Card & {
 	prints: (Print & { set: MTGSet })[];
 	rulings: Ruling[] | null;
 };
-export type CardResponse = ClientResponse<DetailedCard>;
+export type CardResponse = Slot<DetailedCard>;
 
 export function query_to_string(query: QueryRequest): string {
 	return query.query;
+}
+
+class Slot<T> {
+	state = $state.raw<ClientResponse<T>>({ loading: true, error: false });
+	in_flight = false;
+
+	set_result(result: T) {
+		this.state = { loading: false, error: false, result };
+		this.in_flight = false;
+	}
+	set_error(message: string) {
+		this.state = { loading: false, error: true, message };
+		this.in_flight = false;
+	}
 }
 
 class QueryClient {
@@ -84,8 +97,8 @@ class QueryClient {
 
 	// key is the idb key, value is the js memory result value
 	private queries_data_map: Map<CacheKey, QueryResult> = new Map();
-	// key is the query as a string, value is the idx_db key
-	public queries: SvelteMap<string, QueryResponse> = new SvelteMap();
+	// key is the query as a string, value is the js memory result value
+	public queries: Map<string, QueryResponse> = new Map();
 
 	// map consumer_tag (a unique tag representing who is in line) to the key of the card it wants
 	//   we use a queue because it is performant to batch these requests,
@@ -99,7 +112,7 @@ class QueryClient {
 
 	// keyed by uuid_key(oracle_id), not the raw bytes: Maps (and svelte reactivity) compare typed arrays by reference.
 	//   use get_card() to look up by packed uuid.
-	public cards: SvelteMap<UUIDKey, CardResponse> = new SvelteMap();
+	public cards: Map<UUIDKey, CardResponse> = new Map();
 
 	// maps <a unique id given to the request in flight, to a request>
 	private in_flight: Map<string, QueryWorkerRequest> = new Map();
@@ -110,10 +123,10 @@ class QueryClient {
 			return false;
 		}
 		console.log('[cc-client] connected as leader.');
-		if (dev) {
-			console.warn('[cc-client] cache cleared. cache is cleared aggressively in dev.');
-			await cache_clear();
-		}
+		// if (dev) {
+		// 	console.warn('[cc-client] cache cleared. cache is cleared aggressively in dev.');
+		// 	await cache_clear();
+		// }
 
 		const worker = new QueryWorker();
 		worker.onerror = (e) => {
@@ -199,34 +212,28 @@ class QueryClient {
 				if (!query) {
 					console.error(
 						'[cc-client] A query was responded to without being in the queries Map.\
-                        All queries should get an entry in the map when first requested'
+                        All queries should get an entry in the map when first requested',
+						query_str,
+						this.queries
 					);
 					return;
 				}
 				if (response.type === 'error') {
-					this.queries.set(query_str, {
-						loading: false,
-						error: true,
-						message: response.message
-					});
+					query.set_error(response.message);
 					return;
 				}
 				if (response.type === 'completion') {
 					throw Error('completion returned for non completion request.');
 				}
 
-				if (query.loading !== true) {
+				if (query.state.loading !== true) {
 					return;
 				}
 
 				const { index } = response;
 				const stored_data = this.queries_data_map.get(index);
 				if (stored_data) {
-					this.queries.set(req_id, {
-						loading: false,
-						error: false,
-						result: stored_data
-					});
+					query.set_result(stored_data);
 					return;
 				}
 
@@ -234,21 +241,13 @@ class QueryClient {
 				if (!data) {
 					const message = '[cc-client] db index returned by worker has no associated data.';
 					console.error(message);
-					this.queries.set(req_id, {
-						loading: false,
-						error: true,
-						message
-					});
+					query.set_error(message);
 					return;
 				}
 				const view = new QueryResultArrayBufferView(data);
 
-				this.queries.set(req_id, {
-					loading: false,
-					error: false,
-					result: {
-						rows: view
-					}
+				query.set_result({
+					rows: view
 				});
 				return;
 			}
@@ -256,11 +255,8 @@ class QueryClient {
 				if (response.type === 'error') {
 					for (let i = 0; i < request.ids.length; i += 16) {
 						const key = uuid_key(request.ids.subarray(i, i + 16));
-						this.cards.set(key, {
-							error: true,
-							loading: false,
-							message: response.message
-						});
+						const card = this.cards.get(key);
+						card?.set_error(response.message);
 					}
 					return;
 				}
@@ -273,7 +269,9 @@ class QueryClient {
 					const message = '[cc-client] db index returned by worker has no associated data.';
 					for (let i = 0; i < request.ids.length; i += 16) {
 						const key = uuid_key(request.ids.subarray(i, i + 16));
-						this.cards.set(key, { error: true, loading: false, message });
+
+						const card = this.cards.get(key);
+						card?.set_error(message);
 					}
 					return;
 				}
@@ -288,12 +286,9 @@ class QueryClient {
 				// console.log('[cc-client] json size', json_size, 'B');
 
 				for (let i = 0; i < table.numRows; i++) {
-					const card = table.at(i) as DetailedCard;
-					this.cards.set(uuid_key(card.oracle_id), {
-						loading: false,
-						error: false,
-						result: card
-					});
+					const card_data = table.at(i) as DetailedCard;
+					const card = this.cards.get(uuid_key(card_data.oracle_id));
+					card?.set_result(card_data);
 				}
 				return;
 			}
@@ -347,6 +342,14 @@ class QueryClient {
 			ids.set(uuid, i * 16);
 			i++;
 		}
+
+		// set the slots to inflight
+		for (const { uuid } of this.card_refs.values()) {
+			const key = uuid_key(uuid);
+			const slot = this.cards.get(key);
+			if (slot) slot.in_flight = true;
+		}
+
 		this.cards_queue.clear();
 		this.card_refs.clear();
 
@@ -361,32 +364,50 @@ class QueryClient {
 		this.cards_batch_timeout = setTimeout(() => this.process_cards_batch(), 50);
 	}
 
-	/** look up a card response by its packed uuid. reactive per card. */
-	public get_card(card_id: Card['oracle_id']): CardResponse | undefined {
-		return this.cards.get(uuid_key(card_id));
+	/** Pure get-or-create. No requests, no queue changes. Safe anywhere. */
+	public card_slot(card_id: Card['oracle_id']): CardResponse {
+		const key = uuid_key(card_id);
+		let slot = this.cards.get(key);
+		if (!slot) {
+			slot = new Slot();
+			this.cards.set(key, slot);
+		}
+		return slot;
 	}
 
-	public ensure_card(card_id: Card['oracle_id'], tag: string): void {
+	public request_card(card_id: Card['oracle_id'], tag: string): CardResponse {
 		const key = uuid_key(card_id);
-		if (this.cards.has(key)) {
-			// the consumer no longer needs whatever it queued before
+		const slot = this.card_slot(card_id);
+		if (slot.in_flight) {
 			this.remove_card(tag);
-			return;
+			return slot;
 		}
 		this.set_card(tag, key, card_id);
 		this.request_card_batch();
+		return slot;
 	}
 
-	public ensure_query(query: QueryRequest): void {
+	public query_slot(query: QueryRequest): QueryResponse {
 		const key = query_to_string(query);
-		if (this.queries.has(key)) return;
+		let slot = this.queries.get(key);
+		if (!slot) {
+			slot = new Slot();
+			this.queries.set(key, slot);
+		}
+		return slot;
+	}
 
-		this.queries.set(key, { loading: true, error: false });
-
-		const req_id = key;
-		const req = { req_id, type: 'query', query } as const;
-		this.in_flight.set(req_id, req);
+	public request_query(query: QueryRequest): QueryResponse {
+		const key = query_to_string(query);
+		let slot = this.query_slot(query);
+		if (slot.in_flight) {
+			return slot;
+		}
+		slot.in_flight = true;
+		const req = { req_id: key, type: 'query', query } as const;
+		this.in_flight.set(key, req);
 		QueryReqChannel.postMessage(req);
+		return slot;
 	}
 
 	public async autocomplete(query: QueryRequest, pos: number): Promise<Completion> {
@@ -419,11 +440,8 @@ class QueryClient {
 			if (!data) {
 				const message = '[cc-client] db index returned by worker has no associated data.';
 				console.error(message);
-				this.queries.set(req_id, {
-					loading: false,
-					error: true,
-					message
-				});
+				const query = this.queries.get(req_id);
+				query?.set_error(message);
 				return;
 			}
 			const options = tableFromIPC(data).toArray() as CompletionOption[];

@@ -1,29 +1,31 @@
-import { query_client, query_to_string, type QueryRequest } from '$lib';
+import { query_client, type QueryRequest, type QueryResponse } from '$lib';
 
-export function use_query(getQuery: () => QueryRequest, debounce: number, manual_key?: string) {
-	let timeout: NodeJS.Timeout;
-	let key = $state(manual_key || query_to_string(getQuery()));
+export function use_query(getQuery: () => QueryRequest, debounce: number) {
+	let timeout: ReturnType<typeof setTimeout> | undefined;
+	// let first = true;
+
+	function commit(query: QueryRequest) {
+		clearTimeout(timeout);
+		query_client.request_query(query);
+	}
 
 	$effect(() => {
 		query_client.track_invalidations();
 		const query = getQuery();
-		const next_key = query_to_string(query);
-		clearTimeout(timeout);
-		timeout = setTimeout(() => {
-			key = next_key;
-			query_client.ensure_query(query);
-		}, debounce);
+
+		// if (first) {
+		// 	first = false;
+		// 	commit(query);
+		// 	return;
+		// }
+		timeout = setTimeout(() => commit(query), debounce);
 		return () => clearTimeout(timeout);
 	});
 
 	return {
-		get response() {
-			return query_client.queries.get(key) ?? { loading: true, error: false };
+		get response(): QueryResponse {
+			return query_client.query_slot(getQuery());
 		},
-		query_now: (query: QueryRequest) => {
-			const next_key = query_to_string(query);
-			key = next_key;
-			query_client.ensure_query(query);
-		}
+		query_now: commit
 	};
 }

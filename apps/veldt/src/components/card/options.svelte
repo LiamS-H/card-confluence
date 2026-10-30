@@ -5,15 +5,12 @@
 	// check against the domain of a deck so that suggestions contain only decks you would want to add it to
 	// add to new deck option in list of decks
 	import type { Card as CardObj, Print } from '@card-confluence/wasm-browser';
-	import { sync_client, use_deck_meta, use_decks } from '$lib';
 
-	import { Button } from '$components/ui/button';
 	import * as Popover from '$components/ui/popover';
 	import * as Card from '$components/ui/card';
-	import { DeckCardInterface } from '$lib/sync/use-deck-cards.svelte';
-	import type { DeckStruct } from '@repo/schema-sync';
 	import { uuid_to_string } from '$lib/utils/uuid';
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
+	import DeckSelector from './deck-selector.svelte';
 
 	const {
 		card,
@@ -26,58 +23,23 @@
 	} = $props();
 
 	let isOpen = $state(false);
-	const decks = use_decks();
 
 	const oracle_id = $derived(uuid_to_string(card.oracle_id));
 	const scryfall_id = $derived(uuid_to_string(print.scryfall_id));
-
-	function add_card_to_deck(id: string) {
-		const deck = sync_client.decks_root.get(id) as DeckStruct;
-		const int = new DeckCardInterface(deck);
-		int.mutate.add_cards(oracle_id, scryfall_id, 'considering', 1);
-	}
 </script>
 
 <Popover.Root bind:open={isOpen}>
-	<Popover.Trigger>
-		{#snippet child({ props })}
-			<Button
-				size={variant === 'img-full' ? 'md' : 'xs'}
-				{...props}
-				intent="default"
-				variant={isOpen ? 'fixed' : 'outline'}
-				onclick={() => (isOpen = !isOpen)}
-			>
-				+
-			</Button>
-		{/snippet}
+	<Popover.Trigger
+		size={variant === 'img-full' ? 'md' : 'xs'}
+		intent="default"
+		variant={isOpen ? 'fixed' : 'outline'}
+	>
+		+
 	</Popover.Trigger>
 	<Popover.Content class="w-fit" align="start">
 		<Card.Root intent="default">
 			<Card.Body>
-				<ul class="max-h-72 overflow-y-auto">
-					{#each decks.ids as id}
-						{const deck = $derived(use_deck_meta(() => id))}
-						{#if deck.deck.error === null}
-							<li>
-								{#if Object.hasOwn(deck.deck.deck.cards, scryfall_id)}
-									<div>
-										<span class="text-xl text-muted-foreground">{deck.deck.deck.title}</span>
-									</div>
-								{:else}
-									<Button
-										onclick={() => {
-											add_card_to_deck(id);
-											isOpen = false;
-										}}
-									>
-										{deck.deck.deck.title}
-									</Button>
-								{/if}
-							</li>
-						{/if}
-					{/each}
-				</ul>
+				<DeckSelector {scryfall_id} {oracle_id} close={() => (isOpen = false)} />
 			</Card.Body>
 		</Card.Root>
 	</Popover.Content>
