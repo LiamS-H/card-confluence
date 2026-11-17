@@ -21,7 +21,7 @@
 		props.card.otags.includes('singleton-breaker') || props.card.super_types.includes('basic')
 	);
 
-	const toggle_mode = $derived(deck.settings.singleton && !mult_in_singleton);
+	const maxcopies = $derived(mult_in_singleton ? null : deck.format_details.maxcopies);
 
 	const is_image = $derived(props.variant === 'img-full');
 	const button_size = $derived(is_image ? 'md' : 'xs');
@@ -75,7 +75,7 @@
 			-
 		</Button>
 	{/if}
-	{#if !toggle_mode || counts[props.zone] !== 1 || counts.total !== 1}
+	{#if maxcopies !== 1 || counts[props.zone] !== 1 || counts.total !== 1}
 		{#if counts.considering > 0 && props.zone !== 'considering'}
 			<span
 				class={`flex ${is_image ? 'h-10 w-10' : 'h-7 w-7'} items-center justify-center border-2 border-primary text-primary`}
@@ -112,7 +112,7 @@
 				main{/if} +
 		</Button>
 
-		{#if deck.settings.sideboard}
+		{#if deck.format_details.sideboard}
 			<Button
 				intent="secondary"
 				size={button_size}
@@ -125,7 +125,7 @@
 			</Button>
 		{/if}
 	{:else}
-		{#if !toggle_mode || counts.total !== 1}
+		{#if counts.total !== maxcopies}
 			<Button
 				size={button_size}
 				onclick={() => {

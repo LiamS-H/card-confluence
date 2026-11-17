@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { FOLD_VERSION, SCHEMA_VERSION, type Base, type Op } from './deck';
-import { createDeckSettings, type DeckSettings, type DeckSettingsStruct } from './deck-settings';
+import { createFormatOverrides, type FormatOverrides, type FormatOverridesStruct } from './format';
 
 export const DECKS_ROOT_KEY = 'decks';
 
@@ -8,7 +8,7 @@ export type DeckSerialized = {
 	title: string;
 	document: string;
 	format: string;
-	settings: DeckSettings;
+	format_overrides: FormatOverrides;
 	ops: { [key: string]: Op };
 	foldVersion: number;
 	schemaVersion: number;
@@ -31,8 +31,8 @@ export function getDecksRoot(doc: Y.Doc): DecksRootMap {
 export interface DeckStruct extends Y.Map<any> {
 	get(key: 'title'): Y.Text;
 	get(key: 'format'): string;
+	get(key: 'format_overrides'): FormatOverridesStruct;
 	get(key: 'document'): Y.Text;
-	get(key: 'settings'): DeckSettingsStruct;
 	get(key: 'ops'): Y.Map<Op>; // flat, write-once, keyed by opId
 	get(key: 'bases'): Y.Map<Base>; // keyed by String(epoch); server-written only, will be empty for a new deck, which a ledger will be fine with by defaulting to an empty base to begin
 	get(key: 'foldVersion'): number;
@@ -46,15 +46,15 @@ export function createDeck(
 	root: DecksRootMap,
 	id: string,
 	title?: string,
-	settings?: DeckSettings,
+	format?: string,
+	format_overrides?: FormatOverrides,
 	document?: string,
-	format?: string
 ): DeckStruct {
 	const deck = new Y.Map<any>() as DeckStruct;
 	deck.set('title', new Y.Text(title ?? ''));
 	deck.set('format', format ?? null);
+	deck.set('format_overrides', createFormatOverrides(format_overrides));
 	deck.set('document', new Y.Text(document ?? ''));
-	deck.set('settings', createDeckSettings(settings));
 	deck.set('ops', new Y.Map());
 	deck.set('bases', new Y.Map());
 	deck.set('foldVersion', FOLD_VERSION);

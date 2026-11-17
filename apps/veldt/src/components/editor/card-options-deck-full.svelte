@@ -17,11 +17,11 @@
 
 	const zones = $derived.by(() => {
 		const out: DeckZone[] = ['mainboard'];
-		if (deck.settings.sideboard) {
+		if (deck.format_details.sideboard) {
 			out.push('sideboard');
 		}
 		out.push('considering');
-		if (deck.settings.commander) {
+		if (deck.format_details.commander) {
 			out.push('commander');
 		}
 		return out;

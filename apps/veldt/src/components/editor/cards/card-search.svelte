@@ -52,7 +52,7 @@
 
 	let card_columns = $state(4);
 	const add_zones: DeckZone[] = $derived(
-		deck.settings.sideboard
+		deck.format_details.sideboard
 			? ['considering', 'mainboard', 'sideboard']
 			: ['considering', 'mainboard']
 	);
@@ -107,14 +107,13 @@
 			overscan={10}
 		>
 			{#snippet item({ index, viewportRow, col })}
+				{@const result = (response.state as any).result.rows.at(index) as QueryResultRow}
+				{const in_deck = $derived(
+					deck.cards.get_card_counts(uuid_to_string(result.oracle_id))[
+						zone === 'mainboard' ? zone : 'total'
+					] > 0
+				)}
 				<div class={`${variant === 'img' ? 'p-1' : 'px-1'}`}>
-					{const result = response.state.result.rows.at(index) as QueryResultRow}
-					{const in_deck = $derived(
-						deck.cards.get_card_counts(uuid_to_string(result.oracle_id))[
-							zone === 'mainboard' ? zone : 'total'
-						] > 0
-					)}
-
 					<ResultCard
 						{variant}
 						{result}

@@ -7,8 +7,8 @@ import type { VeldtSettings } from '$lib/settings';
 import { typedEntries, type DeepPartial } from '$lib/utils/object';
 import { ViewStateInterface } from './view-state.svelte';
 import { sync_client } from '$lib/sync/client';
-import type { DeckSettings } from '@repo/schema-sync/src/deck-settings';
-import { settings } from 'node:cluster';
+import type { FormatOverrides, FormatDetails } from '@repo/schema-sync/src/format';
+import { get_format_details, combine_format_details } from '$lib/formats';
 
 const DECK_CARD_INTERFACE_KEY = Symbol('deck_card_interface');
 
@@ -18,7 +18,7 @@ export class DeckEditInterface {
 
 	private view_state: ViewStateInterface;
 	private ledger: DeckLedger;
-	private _settings: DeckSettings = $state() as DeckSettings;
+	private _format_overrides: FormatOverrides = $state() as FormatOverrides;
 	private _format: string | null = $state(null);
 	private deck_struct: DeckStruct;
 
@@ -40,12 +40,12 @@ export class DeckEditInterface {
 		});
 		this.tag_doc_state = new TagDocState(ytext, (...p) => this.on_doc_parsed(...p));
 
-		const settings_struct = deck.get('settings');
-		this._settings = settings_struct.toJSON();
+		const settings_struct = deck.get('format_overrides');
+		this._format_overrides = settings_struct.toJSON();
 		settings_struct.observe((e) => {
 			for (const key of e.keysChanged) {
 				//@ts-expect-error; it's ok to assign non setting values. Maybe in the future we can add schema validation
-				this._settings[key] = deck.get('settings').get(key);
+				this._format_overrides[key] = settings_struct.get(key);
 			}
 		});
 
@@ -79,15 +79,32 @@ export class DeckEditInterface {
 		return this.view_state;
 	}
 
-	get settings(): DeckSettings {
-		return this._settings;
+	get format(): string | null {
+		return this._format;
 	}
 
-	public set_settings(new_settings: Partial<DeckSettings>) {
-		const settings_struct = this.deck_struct.get('settings');
-		for (const [key, value] of typedEntries(new_settings)) {
-			settings_struct.set(key, value ?? null);
+	get format_overrides(): FormatOverrides {
+		return this._format_overrides;
+	}
+
+	get format_details(): FormatDetails {
+		const base = get_format_details(this._format);
+		return combine_format_details(base, this._format_overrides);
+	}
+
+	public set_format_overrides(new_overrides: Partial<FormatOverrides>) {
+		const overrides_struct = this.deck_struct.get('format_overrides');
+		for (const [key, value] of typedEntries(new_overrides)) {
+			if (value === undefined) {
+				overrides_struct.delete(key);
+			} else {
+				overrides_struct.set(key, value);
+			}
 		}
+	}
+
+	public set_settings(new_settings: Partial<FormatOverrides>) {
+		this.set_format_overrides(new_settings);
 	}
 
 	get settings_overrides() {

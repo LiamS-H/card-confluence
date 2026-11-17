@@ -34,7 +34,7 @@
 		<div class="flex flex-col">
 			<Zone zone={'mainboard'} {view_id} {width} />
 		</div>
-		{#if deck.settings.sideboard}
+		{#if deck.format_details.sideboard}
 			<div class="flex w-full flex-col">
 				<div class="border-y-2 border-secondary text-secondary">
 					<span>sideboard</span>

@@ -131,7 +131,7 @@
 						print={active_print}
 						variant="img-full"
 					/>
-					{#if deck.settings.commander && active_print !== null && url_card !== null && url_print !== null}
+					{#if deck.format_details.commander && active_print !== null && url_card !== null && url_print !== null}
 						{const counts = $derived(deck.cards.get_card_counts(url_card))}
 						{#if counts.commander === 0 && response.result.commander}
 							<Button
