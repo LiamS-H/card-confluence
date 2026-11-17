@@ -91,47 +91,36 @@ export type CursorTag =
 	| {
 			key: 'domain';
 			queryPos: number | null;
-			tag: { query: string };
+			tag: { query: string; full_query?: string };
 	  };
 
+function cursor_tag_from_state(state: EditorState): CursorTag | null {
+	const cursor_tag = tagAtCursor(state, state.selection.main.head);
+	if (!cursor_tag) return null;
+	const { queryPos, key } = cursor_tag;
+	const deck = state.field(deckStateField);
+	if (key === null) {
+		return {
+			key: 'domain',
+			queryPos,
+			tag: { query: cursor_tag.query }
+		};
+	}
+	const tag = deck.objects.get(key);
+	if (!tag || tag.object !== 'tag') return null;
+
+	return { key, queryPos, tag };
+}
 export const cursorTagStateField = StateField.define<CursorTag | null>({
 	create(state) {
-		const cursor_tag = tagAtCursor(state, state.selection.main.head);
-		if (!cursor_tag) return null;
-		const { queryPos, key } = cursor_tag;
-		const deck = state.field(deckStateField);
-		if (key === 'domain') {
-			return {
-				key,
-				queryPos,
-				tag: { query: deck.domain }
-			};
-		}
-		const tag = deck.objects.get(key);
-		if (!tag || tag.object !== 'tag') return null;
-
-		return { key, queryPos, tag };
+		return cursor_tag_from_state(state);
 	},
 	update(oldTag, transaction) {
 		if (!(transaction.docChanged || transaction.selection)) {
 			return oldTag;
 		}
 		const state = transaction.state;
-		const cursor_tag = tagAtCursor(state, state.selection.main.head);
-		if (!cursor_tag) return null;
-		const { queryPos, key } = cursor_tag;
-		const deck = state.field(deckStateField);
-		if (key === 'domain') {
-			return {
-				key,
-				queryPos,
-				tag: { query: deck.domain }
-			};
-		}
-		const tag = deck.objects.get(key);
-		if (!tag || tag.object !== 'tag') return null;
-
-		return { key, queryPos, tag };
+		return cursor_tag_from_state(state);
 	}
 });
 
@@ -144,20 +133,23 @@ export function onCursorTagUpdate(callback: (deck: CursorTag | null) => void) {
 	});
 }
 
-export function tagAtCursor(
-	state: EditorState,
-	pos: number
-): null | {
-	queryPos: number | null;
-	key: string;
-} {
+type TagAtCursor =
+	| null
+	| {
+			queryPos: number | null;
+			key: null;
+			query: string;
+	  }
+	| {
+			queryPos: number | null;
+			key: string;
+	  };
+
+export function tagAtCursor(state: EditorState, pos: number): TagAtCursor {
 	const tree = syntaxTree(state);
 	const deck = state.field(deckStateField);
 
-	let found: {
-		queryPos: number | null;
-		key: string;
-	} | null = null;
+	let found: TagAtCursor = null;
 	const scope: string[] = [];
 
 	tree.iterate({
@@ -179,15 +171,57 @@ export function tagAtCursor(
 					return true;
 				}
 				case Term.DomainDefinition: {
-					if (node.from > pos || pos >= node.to) {
-						return true;
+					if (node.from > pos || pos > node.to) {
+						return false;
 					}
+
 					const queryNode = node.node.getChild('Query');
 					if (!queryNode) return false;
-					const position = pos - queryNode.from;
+
+					const local_position = pos - queryNode.from;
+					const cursor_query = state.doc.slice(queryNode.from, queryNode.to);
+					let query = '';
+
+					tree.iterate({
+						from: 0,
+						to: node.from,
+						enter: (n) => {
+							if (n.type.id === Term.Program) return true;
+							if (n.type.id === Term.Statement) return true;
+							if (n.type.id === Term.DomainDefinition && n.to <= node.from) {
+								const qNode = n.node.getChild('Query');
+								if (qNode) {
+									query += `(${state.doc.slice(qNode.from, qNode.to)}) `;
+								}
+							}
+							return false;
+						}
+					});
+
+					query += '(';
+					const queryPos =
+						local_position >= 0 && pos <= queryNode.to ? query.length + local_position : null;
+					query += `${cursor_query})`;
+
+					tree.iterate({
+						from: node.to,
+						enter: (n) => {
+							if (n.type.id === Term.Program) return true;
+							if (n.type.id === Term.Statement) return true;
+							if (n.type.id === Term.DomainDefinition && n.from >= node.to) {
+								const qNode = n.node.getChild('Query');
+								if (qNode) {
+									query += ` (${state.doc.slice(qNode.from, qNode.to)})`;
+								}
+							}
+							return false;
+						}
+					});
+
 					found = {
-						queryPos: position >= 0 ? position : null,
-						key: 'domain'
+						key: null,
+						queryPos,
+						query
 					};
 					return false;
 				}
@@ -330,7 +364,7 @@ export function parseVeldtDeck(input: EditorState | string): Deck {
 
 					if (query !== null) {
 						if (domain.length > 0) domain += ' ';
-						domain += slice(query.from, query.to).trim();
+						domain += `(${slice(query.from, query.to).trim()})`;
 					}
 					return false;
 				}

@@ -37,16 +37,30 @@ export class TagDocState {
 				cardconfluenceWithContext({
 					complete: async (pos: number) => {
 						const tag = this._view.state.field(cursorTagStateField);
+
 						if (tag === null || tag.queryPos === null) {
 							return { from: pos, to: pos, options: [] };
 						}
-						// TODO: add domain as part of query
-						const offset = pos - tag.queryPos;
-						const { from, to, options } = await query_client.autocomplete(
-							{ query: tag.tag.query },
-							tag.queryPos
-						);
-						return { options, from: from + offset, to: to + offset };
+
+						if (tag.key === 'domain') {
+							const offset = pos - tag.queryPos;
+							const { from, to, options } = await query_client.autocomplete(
+								{ query: tag.tag.query },
+								tag.queryPos
+							);
+							return { options, from: from + offset, to: to + offset };
+						} else {
+							const deck = this._view.state.field(deckStateField);
+							let query = deck.domain + ' (';
+							const prefix_length = query.length;
+							const offset = pos - tag.queryPos - prefix_length;
+							query += tag.tag.query + ')';
+							const { from, to, options } = await query_client.autocomplete(
+								{ query },
+								tag.queryPos + prefix_length
+							);
+							return { options, from: from + offset, to: to + offset };
+						}
 					}
 				}),
 				yCollab(ytext, null, { undoManager }),
