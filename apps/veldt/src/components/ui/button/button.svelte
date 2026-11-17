@@ -26,6 +26,9 @@
 			case 'fixed': {
 				return 'translate-x-0';
 			}
+			case 'fixed-empty': {
+				return 'translate-x-full';
+			}
 			case 'full': {
 				return 'translate-x-0 group-hover:translate-x-full';
 			}

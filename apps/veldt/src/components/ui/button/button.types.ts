@@ -16,6 +16,7 @@ export const buttonVariants = tv({
 			full: 'border-2 bg-background',
 			outline: 'border-2 bg-background',
 			fixed: 'border-2',
+			'fixed-empty': 'border-2',
 			ghost: 'border-0'
 		},
 		size: {
