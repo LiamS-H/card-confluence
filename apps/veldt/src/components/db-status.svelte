@@ -48,7 +48,12 @@
 			<Card.Body>
 				<span class="w-full text-xl">Current Data - {status.data} </span>
 
-				{#if status.state !== 'ready'}
+				{#if status.state === 'error'}
+					<span class="-mt-1 w-full text-destructive/50">
+						{status.state}
+						{status.message}
+					</span>
+				{:else if status.state !== 'ready'}
 					<span class="-mt-1 w-full text-primary/50">
 						{status.state}
 					</span>
