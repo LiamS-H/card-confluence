@@ -5,6 +5,7 @@ import * as Term from './parser/parser.terms';
 
 import { syntaxTree } from '@codemirror/language';
 import type { EditorState, TransactionSpec } from '@codemirror/state';
+import { parser } from './parser/parser';
 
 export type DeckObject = Tag | Group | View;
 
@@ -244,7 +245,14 @@ export function tagAtCursor(
 	return found;
 }
 
-export function parseVeldtDeck(state: EditorState): Deck {
+export function parseVeldtDeck(input: EditorState | string): Deck {
+	const tree = typeof input === 'string' ? parser.parse(input) : syntaxTree(input);
+
+	const slice =
+		typeof input === 'string'
+			? (from: number, to: number) => input.slice(from, to)
+			: (from: number, to: number) => input.doc.sliceString(from, to);
+
 	const objects: Deck['objects'] = new Map();
 	const views: string[] = [];
 	const scope: string[] = [];
@@ -255,7 +263,6 @@ export function parseVeldtDeck(state: EditorState): Deck {
 		match_string: string;
 	}[] = [];
 
-	const tree = syntaxTree(state);
 	tree.iterate({
 		enter: (node) => {
 			const scope_str = scope.join(':');
@@ -268,7 +275,7 @@ export function parseVeldtDeck(state: EditorState): Deck {
 					if (identifier === null) {
 						return false;
 					}
-					const label = state.doc.sliceString(identifier.from, identifier.to);
+					const label = slice(identifier.from, identifier.to);
 					scope.push(label);
 					if (node.type.is(Term.ViewDefinition)) {
 						objects.set(label, {
@@ -302,12 +309,12 @@ export function parseVeldtDeck(state: EditorState): Deck {
 						return true;
 					}
 
-					const key = state.doc.sliceString(param.from, param.to);
+					const key = slice(param.from, param.to);
 
 					if (!Object.hasOwn(parent.settings, key)) {
 						return true;
 					}
-					const val = state.doc.sliceString(value.from, value.to);
+					const val = slice(value.from, value.to);
 					// TODO: when adding linting, the type should be checked more thouroughly
 					try {
 						//@ts-expect-error; the key is already checked against the object
@@ -323,7 +330,7 @@ export function parseVeldtDeck(state: EditorState): Deck {
 
 					if (query !== null) {
 						if (domain.length > 0) domain += ' ';
-						domain += state.doc.sliceString(query.from, query.to).trim();
+						domain += slice(query.from, query.to).trim();
 					}
 					return false;
 				}
@@ -331,8 +338,8 @@ export function parseVeldtDeck(state: EditorState): Deck {
 					const queryNode = node.node.getChild('Query');
 					const ident = node.node.getChild(Term.Identifier);
 					if (!queryNode || !ident) return false;
-					const label = state.doc.sliceString(ident.from, ident.to);
-					const query = state.doc.sliceString(queryNode.from, queryNode.to).trim();
+					const label = slice(ident.from, ident.to);
+					const query = slice(queryNode.from, queryNode.to).trim();
 					const id = [...scope, label].join(':');
 					objects.set(id, {
 						object: 'tag',
@@ -352,7 +359,7 @@ export function parseVeldtDeck(state: EditorState): Deck {
 					if (!parent || parent.object === 'tag') {
 						return false;
 					}
-					const label = state.doc.sliceString(node.from, node.to);
+					const label = slice(node.from, node.to);
 					if (parent.label === label) {
 						return false;
 					}
@@ -374,7 +381,7 @@ export function parseVeldtDeck(state: EditorState): Deck {
 					if (!parent || parent.object === 'tag') {
 						return false;
 					}
-					let match_string = state.doc.sliceString(match.from, match.to);
+					let match_string = slice(match.from, match.to);
 					if (match_string[0] === '"' && match_string[match_string.length - 1] === '"') {
 						match_string = match_string.substring(1, match_string.length - 1);
 					}

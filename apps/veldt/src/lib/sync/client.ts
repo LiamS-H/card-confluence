@@ -6,11 +6,14 @@ import {
 	createDeck,
 	type DecksRootMap,
 	type ConfigStruct,
-	getConfigRoot
+	getConfigRoot,
+	type TemplateSerialized
 } from '@repo/schema-sync';
 
 import { Channel } from '$lib/utils/channel';
 import { browser } from '$app/environment';
+import type { FormatOverrides } from '@repo/schema-sync/src/format';
+import { format_details } from '$lib/formats';
 
 export interface YjsEvent {
 	blob: Uint8Array<ArrayBufferLike>;
@@ -60,10 +63,34 @@ class SyncClient {
 		// run only when follower
 	}
 
-	public create_deck(): string {
+	public async create_deck(
+		title?: string,
+		format?: string,
+		format_overrides?: FormatOverrides,
+		template?: TemplateSerialized
+	): Promise<string> {
 		const id = crypto.randomUUID();
-		setTimeout(() => createDeck(this._decks_root, id), 0);
-		return id;
+
+		const legality = format_details[format ?? '']?.legality_query ?? '';
+
+		const document = `domain [ ${legality} ]\n${template?.template}`;
+
+		const { promise, resolve } = Promise.withResolvers<string>();
+
+		function observer(e: Y.YMapEvent<any>) {
+			if (!e.keysChanged.has(id)) {
+				return;
+			}
+			if (!sync_client.decks_root.get(id)) {
+				return;
+			}
+			sync_client.decks_root.unobserve(observer);
+			resolve(id);
+		}
+		sync_client.decks_root.observe(observer);
+
+		createDeck(this._decks_root, id, title, format, format_overrides, document);
+		return promise;
 	}
 
 	get doc() {

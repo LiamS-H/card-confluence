@@ -58,7 +58,7 @@ MatchDefinition {
 @external tokens scanQueryContent from "./tokens" { queryContent }
 
 @tokens {
-  identifier { $[a-zA-Z_\-] $[a-zA-Z0-9_\-]* }
+  identifier { $[a-zA-Z0-9_\-]+ }
   "[" "]" "{" "}" "(" ")" "," ":"
   space { $[ \t\n\r]+ }
   LineComment { "#" ![\\n]* }
