@@ -64,6 +64,6 @@ export function set_local_settings(partial_settings: DeepPartial<LocalSettings>)
 		const string = JSON.stringify(shared_settings);
 		console.log('[settings] new ', string);
 		window.localStorage.setItem(key, string);
-		LocalSettingsChannel.postMessage(partial_settings);
+		LocalSettingsChannel.postMessage($state.snapshot(partial_settings) as DeepPartial<LocalSettings>);
 	}
 }
