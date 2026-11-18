@@ -179,7 +179,7 @@ export function tagAtCursor(state: EditorState, pos: number): TagAtCursor {
 					if (!queryNode) return false;
 
 					const local_position = pos - queryNode.from;
-					const cursor_query = state.doc.slice(queryNode.from, queryNode.to);
+					const cursor_query = state.doc.sliceString(queryNode.from, queryNode.to).trim();
 					let query = '';
 
 					tree.iterate({
@@ -191,7 +191,7 @@ export function tagAtCursor(state: EditorState, pos: number): TagAtCursor {
 							if (n.type.id === Term.DomainDefinition && n.to <= node.from) {
 								const qNode = n.node.getChild('Query');
 								if (qNode) {
-									query += `(${state.doc.slice(qNode.from, qNode.to)}) `;
+									query += `(${state.doc.sliceString(qNode.from, qNode.to).trim()}) `;
 								}
 							}
 							return false;
@@ -211,7 +211,7 @@ export function tagAtCursor(state: EditorState, pos: number): TagAtCursor {
 							if (n.type.id === Term.DomainDefinition && n.from >= node.to) {
 								const qNode = n.node.getChild('Query');
 								if (qNode) {
-									query += ` (${state.doc.slice(qNode.from, qNode.to)})`;
+									query += ` (${state.doc.sliceString(qNode.from, qNode.to).trim()})`;
 								}
 							}
 							return false;
