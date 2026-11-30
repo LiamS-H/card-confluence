@@ -1,6 +1,6 @@
 import type { Print } from '@card-confluence/wasm-browser';
 import type { QueryResultRow } from './client.svelte';
-import { uuid_key, uuid_to_string } from '$lib/utils/uuid';
+import { uuid_key } from '$lib/utils/uuid';
 
 export function match_print(result: QueryResultRow, print_id: Print['scryfall_id']): boolean {
 	const match_key = uuid_key(print_id);

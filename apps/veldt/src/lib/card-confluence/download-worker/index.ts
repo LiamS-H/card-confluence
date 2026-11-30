@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+
 const PUBLIC_PARQUET_LATEST = import.meta.env.VITE_PUBLIC_PARQUET_LATEST;
 
 import type { OPFSError, JSONError, FetchError } from '$lib/errors';
@@ -27,12 +28,8 @@ export async function download_to_opfs(
 	try {
 		const root = await getOpfsRoot();
 		const fileHandle = await root.getFileHandle(opfs_file, { create: true });
-
-		const writableStream = await fileHandle.createWritable();
-
-		await response.body.pipeTo(writableStream);
-		// don't need to cleanup filehandle, can only be garbage collected
-
+		const writable = await fileHandle.createWritable();
+		await response.body.pipeTo(writable);
 		return null;
 	} catch (e) {
 		if (e instanceof TypeError) {
@@ -41,9 +38,19 @@ export async function download_to_opfs(
 
 		// File system setup or write failures
 		if (e instanceof DOMException) {
+			if (e.name === 'NotFoundError') {
+				return { type: 'opfs_not_found', message: `File not found: ${opfs_file}` };
+			}
+			if (e.name === 'NoModificationAllowedError') {
+				return {
+					type: 'opfs_error',
+					message:
+						'The card database is in use by another tab or window. Close other tabs of this site and try again.'
+				};
+			}
 			return { type: 'opfs_error', message: `OPFS Error: ${e.name} - ${e.message}` };
 		}
-		return { type: 'opfs_error', message: `Unknown Error: ${e}` };
+		return { type: 'opfs_error', message: `Unknown Error: ${JSON.stringify(e)}` };
 	}
 }
 
@@ -71,6 +78,11 @@ async function download_sources(request: DownloadRequest): Promise<void> {
 	const all_paths = [...request.sources.map((source) => source.path), 'metadata.json'];
 	const total = all_paths.length;
 	let downloaded = 0;
+
+	// Avoid a failure mid way having an old metadata.json and new data,
+	// A client who lost connection, and the refreshed with no connection would then try and create a browser from partial data
+	const root = await getOpfsRoot();
+	await root.removeEntry('metadata.json').catch(() => {});
 
 	console.log('[download] downloading', all_paths);
 	for (const path of all_paths) {

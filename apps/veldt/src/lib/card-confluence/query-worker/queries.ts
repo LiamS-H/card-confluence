@@ -15,6 +15,8 @@ import {
 } from '../cache';
 import { type QueryRequest } from '../client.svelte';
 
+export type Mode = 'http' | 'local' | 'local_mem';
+
 export type DBStatus =
 	| {
 			state: 'loading';
@@ -69,7 +71,14 @@ export type QueryWorkerEvent =
 			type: 'download-complete';
 			success: boolean;
 			error?: { type: string; message?: string };
-	  };
+	  }
+	| {
+			type: 'update-available';
+			offer_id: string;
+			sources: MetaDataSource[];
+			reason: 'missing' | 'outdated';
+	  }
+	| { type: 'download-response'; offer_id: string; approve: boolean };
 
 export type QueryWorkerResponse =
 	| {
@@ -108,9 +117,7 @@ export type QueryWorkerRequest =
 	  };
 
 export type QueryWorkerMessage =
-	| { action: 'destroy' }
-	| { action: 'set-mode'; mode: 'http' | 'local' | 'local_mem' }
-	| { action: 'download'; sources: MetaDataSource[] };
+	{ action: 'destroy' } | { action: 'configure'; use_local: boolean; in_memory: boolean };
 
 export async function handle_query_request(
 	browser: CardConfluenceBrowser,

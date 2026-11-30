@@ -28,12 +28,14 @@
 		return query_with_domain(doc_state.parsed, doc_state.cursor_tag.tag.query);
 	});
 	let data = use_query(() => ({ query }), 500);
-	const { response } = $derived(data);
+
+	const response = $derived(data.response.state);
 
 	// svelte-ignore state_referenced_locally
 	let last_tag_label = doc_state.cursor_tag
 		? doc_state.cursor_tag.tag.scope + ':' + doc_state.cursor_tag.tag.label
 		: null;
+
 	$effect(() => {
 		const current_tag = doc_state.cursor_tag;
 		if (current_tag === null) {
@@ -84,18 +86,18 @@
 				style:height={previewH ? `${previewH}px` : undefined}
 			>
 				<Card.Body class="relative flex flex-1 justify-center p-0 [direction:ltr]">
-					{#if response.state.loading}
+					<!-- {#key data.response.state} -->
+					{#if response.loading}
 						<span>loading</span>
-					{:else if response.state.error}
-						<span>{response.state.message}</span>
-					{:else if response.state.result.rows.length === 0}
+					{:else if response.error}
+						<span>{response.message}</span>
+					{:else if response.result.rows.length === 0}
 						<span>0 results</span>
 					{:else}
-						{@const data = response.state.result.rows}
 						<div class="relative h-full w-full min-w-96">
 							<div class="absolute inset-0 overflow-y-scroll">
 								<VirtualGrid
-									length={response.state.result.rows.length}
+									length={response.result.rows.length}
 									columns={previewColumns}
 									overscan={2}
 								>
@@ -104,7 +106,7 @@
 											<ResultCard
 												{variant}
 												width="100%"
-												result={data.at(index) as QueryResultRow}
+												result={response.result.rows.at(index) as QueryResultRow}
 												key={`${viewportRow}-${col}`}
 												{options}
 											/>
@@ -114,6 +116,7 @@
 							</div>
 						</div>
 					{/if}
+					<!-- {/key} -->
 				</Card.Body>
 				<div class="flex flex-row-reverse justify-between">
 					<span

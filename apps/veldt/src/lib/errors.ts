@@ -14,7 +14,14 @@ export interface JSONError {
 	message: string;
 }
 
-export interface OPFSError {
+export type OPFSError = OPFSGeneric | OPFSNotFound;
+
+export interface OPFSGeneric {
 	type: 'opfs_error';
+	message: string;
+}
+
+export interface OPFSNotFound {
+	type: 'opfs_not_found';
 	message: string;
 }

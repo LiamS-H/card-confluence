@@ -22,9 +22,12 @@ export function use_query(getQuery: () => QueryRequest, debounce: number) {
 		return () => clearTimeout(timeout);
 	});
 
+	// We do this for the slot to change with the query, it fixed wierd issues that can lead to desync
+	const response = $derived(query_client.query_slot(getQuery()));
+
 	return {
 		get response(): QueryResponse {
-			return query_client.query_slot(getQuery());
+			return response;
 		},
 		query_now: commit
 	};

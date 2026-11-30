@@ -1,19 +1,18 @@
-// TODO: Separate singleton and wasm management from cache management
-import { browser, dev } from '$app/environment';
+import { browser } from '$app/environment';
 import QueryWorker from '$lib/card-confluence/query-worker?worker';
 import type {
 	DBStatus,
 	QueryWorkerMessage,
 	QueryWorkerRequest,
 	QueryWorkerResponse
-} from '$lib/card-confluence/query-worker/shared';
+} from '$lib/card-confluence/query-worker/queries';
 
 import {
 	QueryEventsChannel,
 	QueryReqChannel,
 	QueryResChannel
 } from '$lib/card-confluence/channels';
-import { cache_get, cache_clear, type CacheKey } from './cache';
+import { cache_get, type CacheKey } from './cache';
 import { tableFromIPC } from '@uwdata/flechette';
 import type {
 	Card,
@@ -21,12 +20,11 @@ import type {
 	Set as MTGSet,
 	Ruling,
 	CompletionOption,
-	Completion
+	Completion,
+	MetaDataSource
 } from '@card-confluence/wasm-browser';
-import { get_local_settings, type LocalSettings } from '$lib/settings';
+import { get_local_settings } from '$lib/settings';
 import { uuid_key, type UUIDKey } from '$lib/utils/uuid';
-import { compare_metadata, get_opfs_metadata, get_remote_metadata } from './db-meta';
-import { PUBLIC_PARQUET_LATEST } from '$env/static/public';
 import { QueryResultArrayBufferView } from './query-result';
 
 export type { Print };
@@ -116,6 +114,11 @@ class QueryClient {
 
 	// maps <a unique id given to the request in flight, to a request>
 	private in_flight: Map<string, QueryWorkerRequest> = new Map();
+	pending_update = $state<{
+		id: string;
+		sources: MetaDataSource[];
+		reason: 'missing' | 'outdated';
+	} | null>(null);
 
 	private on_self_promotion: LockGrantedCallback<unknown> = async (lock) => {
 		if (!lock) {
@@ -136,62 +139,17 @@ class QueryClient {
 			);
 		};
 
-		let last_use_local: boolean | null = null;
-		let last_use_mem: boolean | null = null;
-
-		async function check_for_update(settings: LocalSettings) {
-			const [remote_meta, remote_error] = await get_remote_metadata(PUBLIC_PARQUET_LATEST);
-			const [local_meta, local_error] = await get_opfs_metadata();
-
-			if (remote_error) {
-				console.warn('[cc-client] unable to check for remote updates.', remote_error);
-				return;
-			}
-			if (local_error) {
-				return;
-			}
-
-			const compare = compare_metadata(local_meta, remote_meta);
-			if (compare.sources.length === 0) {
-				console.log('[cc-client] local db is up to date.');
-				return;
-			}
-
-			if (settings.database.askEachDownload) {
-				// TODO: prompt the user if they wish to download the latest data
-			}
-
-			console.log('[cc-client] update available:', compare.sources.length, 'source(s).');
-			worker.postMessage({ action: 'download', sources: compare.sources } as QueryWorkerMessage);
-		}
-
-		async function handle_settings(settings: LocalSettings) {
-			const use_local = settings.database.useLocal !== false;
-			const use_mem = settings.database.inMemory !== false;
-
-			if (use_local !== last_use_local || use_mem !== last_use_mem) {
-				last_use_local = use_local;
-				last_use_mem = use_mem;
-				worker.postMessage({
-					action: 'set-mode',
-					mode: use_local ? 'local' : 'http'
-				} as QueryWorkerMessage);
-			}
-
-			if (use_local) {
-				void check_for_update(settings);
-			}
-		}
-
-		// no memory leak since this is a singleton class attached to the tab.
 		$effect.root(() => {
 			$effect(() => {
-				const settings = $state.snapshot(get_local_settings());
-				handle_settings(settings);
+				const db = get_local_settings().database;
+				worker.postMessage({
+					action: 'configure',
+					use_local: db.useLocal !== false,
+					in_memory: db.inMemory !== false
+				} satisfies QueryWorkerMessage);
 			});
 		});
 
-		// empty promise to resolve when leader is released
 		return new Promise(() => {});
 	};
 
@@ -458,12 +416,21 @@ class QueryClient {
 		QueryResChannel.onmessage((e) => this.on_worker_response(e));
 
 		QueryEventsChannel.onmessage((event) => {
-			switch (event.data.type) {
+			const e = event.data;
+			switch (e.type) {
 				case 'db-status':
-					this.db_status = event.data.status;
-					if (event.data.status.state === 'ready') {
+					this.db_status = e.status;
+					if (e.status.state === 'ready') {
 						this.on_promotion();
 					}
+					return;
+				case 'update-available':
+					this.pending_update = { id: e.offer_id, sources: e.sources, reason: e.reason };
+					// No prompt wanted: approve immediately. Every tab may do this since the worker dedupes by offer_id.
+					if (!get_local_settings().database.askEachDownload) this.respond_to_update(true);
+					return;
+				case 'download-response':
+					if (this.pending_update?.id === e.offer_id) this.pending_update = null;
 					return;
 			}
 		});
@@ -501,6 +468,13 @@ class QueryClient {
 	// 	QueryEventsChannel.postMessage({ type: 'db-sync' });
 	// 	this.clear_cache();
 	// }
+
+	public respond_to_update(approve: boolean) {
+		const update = this.pending_update;
+		if (!update) return;
+		this.pending_update = null;
+		QueryEventsChannel.postMessage({ type: 'download-response', offer_id: update.id, approve });
+	}
 }
 
 declare global {

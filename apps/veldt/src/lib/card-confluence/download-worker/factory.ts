@@ -13,29 +13,30 @@ export function download_db(
 	const { promise, resolve } = Promise.withResolvers<DownloadResponse>();
 	const worker = new DownLoadWorker();
 
-	worker.postMessage(request);
+	// Terminating on settle is the handle-release guarantee: the thread dies, its handles die.
+	const finish = (response: DownloadResponse) => {
+		worker.terminate();
+		resolve(response);
+	};
 
-	worker.onmessage = async (event: MessageEvent<DownloadMessage>) => {
+	worker.onmessage = (event: MessageEvent<DownloadMessage>) => {
 		const data = event.data;
 		if (data.status === 'progress') {
-			progress;
+			progress({ downloaded: data.downloaded, total: data.total });
 			return;
 		}
-
-		worker.terminate();
-
-		resolve(data);
+		finish(data);
 	};
 
 	worker.onerror = (e) => {
 		console.error('[worker] download sub-worker error:', e);
-		worker.terminate();
-		resolve({
-			type: 'worker-error',
+		finish({
 			status: 'error',
-			message: `${e}`
+			type: 'worker-error',
+			message: e.message || 'download worker crashed'
 		});
 	};
 
+	worker.postMessage(request);
 	return promise;
 }
