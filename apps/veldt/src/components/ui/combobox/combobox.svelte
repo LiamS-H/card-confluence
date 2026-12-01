@@ -7,6 +7,7 @@
 		items,
 		value = $bindable(''),
 		placeholder,
+		onHighlight = () => {},
 		inputValue = $bindable(''),
 		open = $bindable(false),
 		ref = $bindable(null),
@@ -72,6 +73,7 @@
 			onkeydown={(e) => {
 				if (e.key === 'Enter') {
 					if (highlighted_index === null) return;
+					onHighlight(normalized_items[highlighted_index]);
 					const highlighted = items[highlighted_index];
 					inputValue = typeof highlighted === 'string' ? highlighted : highlighted.label;
 				}
@@ -93,31 +95,21 @@
 		<Combobox.Content customAnchor={anchor} class={styles.content()} {...contentProps}>
 			{#key inputValue}
 				{#each normalized_items as item, index (item.value)}
-					{#if itemSnippet}
-						<Combobox.Item
-							value={item.value}
-							label={item.label}
-							disabled={!!item.disabled}
-							onHighlight={() => {
-								highlighted_index = index;
-							}}
-						>
+					<Combobox.Item
+						value={item.value}
+						label={item.label}
+						disabled={!!item.disabled}
+						onHighlight={() => {
+							highlighted_index = index;
+							onHighlight(normalized_items[highlighted_index]);
+						}}
+					>
+						{#if itemSnippet}
 							{@render itemSnippet({ item, highlighted: highlighted_index === index })}
-						</Combobox.Item>
-					{:else}
-						<!-- item snippet should go here, eventually (noone uses for now) -->
-						<Combobox.Item
-							value={item.value}
-							label={item.label}
-							disabled={!!item.disabled}
-							onHighlight={() => {
-								highlighted_index = index;
-							}}
-							class={styles.item()}
-						>
+						{:else}
 							{item.label}
-						</Combobox.Item>
-					{/if}
+						{/if}
+					</Combobox.Item>
 				{:else}
 					{#if emptySnippet}{@render emptySnippet()}
 					{:else}

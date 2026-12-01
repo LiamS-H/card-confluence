@@ -54,7 +54,8 @@ export interface ComboboxItem<T = unknown> {
 
 export type ComboboxProps<T = unknown> = ({ items: string[] } | { items: ComboboxItem<T>[] }) & {
 	value?: string; // bindable
-	inputValue?: string; // bindable (our own state, not bits-ui's)
+	inputValue?: string; // bindable
+	onHighlight?: (item: ComboboxItem<T>) => void; // bindable
 	open?: boolean; // bindable
 	ref?: HTMLInputElement | null; // bindable
 	placeholder: string;

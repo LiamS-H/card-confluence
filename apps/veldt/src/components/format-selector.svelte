@@ -25,4 +25,10 @@
 	);
 </script>
 
-<Combobox bind:inputValue={input_value} bind:value {placeholder} {items} />
+<Combobox
+	bind:inputValue={input_value}
+	bind:value
+	{placeholder}
+	{items}
+	onHighlight={(h) => (highlighted = h.value)}
+/>
