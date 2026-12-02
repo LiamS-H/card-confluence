@@ -279,6 +279,20 @@ export function tagAtCursor(state: EditorState, pos: number): TagAtCursor {
 	return found;
 }
 
+function extractQueryText(
+	queryNode: { from: number; to: number; getChildren: (name: string) => { from: number; to: number }[] },
+	slice: (from: number, to: number) => string
+): string {
+	const parts = queryNode.getChildren('QueryContent');
+	if (parts.length > 0) {
+		return parts
+			.map((part) => slice(part.from, part.to).trim())
+			.filter(Boolean)
+			.join(' ');
+	}
+	return slice(queryNode.from, queryNode.to).trim();
+}
+
 export function parseVeldtDeck(input: EditorState | string): Deck {
 	const tree = typeof input === 'string' ? parser.parse(input) : syntaxTree(input);
 
@@ -363,17 +377,20 @@ export function parseVeldtDeck(input: EditorState | string): Deck {
 					const query = node.node.getChild('Query');
 
 					if (query !== null) {
-						if (domain.length > 0) domain += ' ';
-						domain += `(${slice(query.from, query.to).trim()})`;
+						const queryText = extractQueryText(query, slice);
+						if (queryText.length > 0) {
+							if (domain.length > 0) domain += ' ';
+							domain += `(${queryText})`;
+						}
 					}
 					return false;
 				}
 				case Term.TagDefinition: {
 					const queryNode = node.node.getChild('Query');
 					const ident = node.node.getChild(Term.Identifier);
-					if (!queryNode || !ident) return false;
+					if (!ident) return false;
 					const label = slice(ident.from, ident.to);
-					const query = slice(queryNode.from, queryNode.to).trim();
+					const query = queryNode ? extractQueryText(queryNode, slice) : '';
 					const id = [...scope, label].join(':');
 					objects.set(id, {
 						object: 'tag',

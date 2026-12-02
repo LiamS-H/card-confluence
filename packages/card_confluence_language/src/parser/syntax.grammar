@@ -69,8 +69,8 @@ Operator {
   // Alphanumeric words — field names AND unquoted values share the same
   // character class.  @specialize below promotes AND / OR / NOT keywords.
   identifier {
-    (@asciiLetter | @digit | "_" | "*" | "/" | ".")
-    (@asciiLetter | @digit | "_" | "-" | "." | "*" | "/")*
+    (@asciiLetter | @digit |              "_" | "*" | "/" | "." | "," | "'" )
+    (@asciiLetter | @digit |  "!" | "-" | "_" | "*" | "/" | "." | "," | "'" )*
   }
 
   // Double-quoted string with backslash escapes, e.g. "Serra Angel"

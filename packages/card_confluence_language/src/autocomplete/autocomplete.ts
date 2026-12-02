@@ -169,6 +169,8 @@ export const completeCardConfluence: CompletionSource = async (context) => {
 	const pred_type = predicateTypeFromKeyword(cursor_keyword);
 	const context_completion = await query_context.complete(pos);
 
+	console.log('[cc] completion:', context_completion);
+
 	const sections = new Map<string, CompletionSection>();
 	let options: Completion[] = context_completion.options.map((option) => {
 		const { label, detail, info, group } = option;
@@ -185,6 +187,7 @@ export const completeCardConfluence: CompletionSource = async (context) => {
 			section: sections.getOrInsert(group, { name: group })
 		};
 	});
+	// ensure number values are sorted like numbers not strings
 	if (['cmc', 'power', 'toughness'].includes(pred_type)) {
 		options = context_completion.options.map((option) => {
 			const num = Number.parseFloat(option.label);
@@ -198,20 +201,35 @@ export const completeCardConfluence: CompletionSource = async (context) => {
 
 	if (!options) return null;
 
-	let val;
 	let { from, to } = context_completion;
 	let commitCharacters: string[] = [];
 	let apply: Completion['apply'];
+	console.log(`[cc] value:"${value}"`);
 	if (value.length > 1 && value.at(0) === '"' && value.at(-1) === '"') {
-		val = value.substring(1, value.length - 1);
-		from = from + 1;
-		to = from - 1;
+		apply = (view, completion) => {
+			if (completion.label.includes('"')) {
+				completion.label = JSON.stringify(completion.label).substring(
+					1,
+					completion.label.length - 1
+				);
+			}
+			view.dispatch(
+				view.state.update({
+					changes: {
+						from,
+						to,
+						insert: completion.label
+					},
+					selection: EditorSelection.cursor(from + completion.label.length),
+					userEvent: 'completion.apply'
+				})
+			);
+		};
 	} else {
-		val = value;
 		commitCharacters = [' '];
 		apply = (view, completion) => {
-			if (completion.label.includes(' ')) {
-				completion.label = `"${completion.label}"`;
+			if (completion.label.includes(' ') || completion.label.includes('"')) {
+				completion.label = JSON.stringify(completion.label);
 			}
 			view.dispatch(
 				view.state.update({

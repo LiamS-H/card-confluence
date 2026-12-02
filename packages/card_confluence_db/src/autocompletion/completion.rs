@@ -15,10 +15,18 @@ pub async fn complete(ctx: &SessionContext, input: &str, pos: usize) -> Option<C
 
     let mut current_token_idx = None;
     // See if we are strictly inside any tokens
+    // not bin search because queries are small
     for (i, token) in tokens.iter().enumerate().rev() {
-        if !(pos >= token.start && pos < token.end) {
+        if pos < token.start {
+            continue;
+        };
+        if pos > token.end {
+            continue;
+        };
+        if pos == token.end && pos != token.start {
             continue;
         }
+
         match token.kind {
             TokenKind::RParen => {
                 break;
@@ -35,6 +43,7 @@ pub async fn complete(ctx: &SessionContext, input: &str, pos: usize) -> Option<C
     }
 
     // see if we are directly after a token
+    // not bin search because queries are small
     if current_token_idx.is_none() {
         for (i, token) in tokens.iter().enumerate().rev() {
             if !(pos - 1 >= token.start && pos - 1 < token.end) {
@@ -65,6 +74,7 @@ pub async fn complete(ctx: &SessionContext, input: &str, pos: usize) -> Option<C
     }
 
     let Some(idx) = current_token_idx else {
+        println!("couldn't find a current token");
         return Some(CompletionResponse::Completion(Completion {
             from: pos,
             to: pos,
@@ -137,12 +147,16 @@ pub async fn complete(ctx: &SessionContext, input: &str, pos: usize) -> Option<C
         }));
     }
 
+    println!("1");
+
     // Replace the predicate at cursor with True so the rest of the query
     // acts as a filter context
     let context_expr = replace_predicate_with_true(&ast, pred);
+    println!("2");
     let plan = planner::build_distinct_values_plan(ctx, &context_expr, pred)
         .await
         .ok()?;
+    println!("3");
     Some(CompletionResponse::Query(
         Completion {
             from,

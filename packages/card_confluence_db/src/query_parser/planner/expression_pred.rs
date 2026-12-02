@@ -169,6 +169,8 @@ pub fn array_text_pred(column: &str, op: &Op, value: &str) -> Result<DFExpr, Pla
         return eq_pred(column, op, regexp_like_expr(arr_str, regex));
     }
     match op {
+        // TODO: evaluate wether it's worth preprocessing the value or db, a simple replace special
+        // chars with "" means no way to looke up name:!
         Op::Colon => Ok(arr_str.ilike(lit(format!("%{value}%")))),
         Op::Eq => Ok(arr_str.eq(lit(format!("%{value}%")))),
         Op::Ne => Ok(not(arr_str.eq(lit(format!("%{value}%"))))),

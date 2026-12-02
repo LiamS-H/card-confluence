@@ -4,7 +4,7 @@ tag mytag [ o:draw ]
 
 ==>
 
-Program(Statement(TagDefinition(TagKeyword, Identifier, Query(Predicate(FieldName, Operator(Colon), Value)))))
+Program(Statement(TagDefinition(TagKeyword, Identifier, Query(QueryContent))))
 
 # View with nested tag and match
 
@@ -14,4 +14,38 @@ view myview {
 
 ==>
 
-Program(Statement(ViewDefinition(ViewKeyword, Identifier, ViewItem(TagDefinition(TagKeyword, Identifier, Query(Predicate(FieldName, Operator(Colon), Value)))), )))
+Program(Statement(ViewDefinition(ViewKeyword, Identifier, ViewItem(TagDefinition(TagKeyword, Identifier, Query(QueryContent))), )))
+
+# Comment-only tag
+
+tag test [
+#comment
+]
+
+==>
+
+Program(Statement(TagDefinition(TagKeyword, Identifier, LineComment)))
+
+# Comments inside tag query
+
+tag test [
+  # leading comment
+  o:draw
+  # middle comment
+  c:u # trailing comment
+]
+
+==>
+
+Program(Statement(TagDefinition(TagKeyword, Identifier, LineComment, Query(QueryContent, LineComment, QueryContent), LineComment)))
+
+# Comments inside domain
+
+domain [
+  # comment
+  legal:commander
+]
+
+==>
+
+Program(Statement(DomainDefinition(DomainKeyword, LineComment, Query(QueryContent))))

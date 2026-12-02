@@ -40,12 +40,16 @@ export const veldtDeckLanguage = LRLanguage.define({
 				',': tags.separator,
 				':': tags.punctuation,
 				ParamValue: tags.string,
-				ParamKey: tags.literal
+				ParamKey: tags.literal,
+				LineComment: tags.lineComment
 			})
 		],
 		wrap: parseMixed((node) => {
 			if (node.name === 'Query') {
-				return { parser: cardconfluenceLanguage.parser };
+				return {
+					parser: cardconfluenceLanguage.parser,
+					overlay: (n) => n.name === 'QueryContent'
+				};
 			}
 			return null;
 		})

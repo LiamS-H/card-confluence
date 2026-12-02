@@ -10,7 +10,7 @@ export const parser = LRParser.deserialize({
   maxTerm: 37,
   skippedNodes: [0],
   repeatNodeCount: 0,
-  tokenData: "&h~RdXY!aYZ!f]^!kpq!pqr!urs#Qxy$tyz$yz{%O}!O%m!O!P%O!P!Q%O!Q![%O![!]%r!^!_%w!_!`&U!`!a&Z!c!}%O#R#S%O#T#o%O~!fOl~~!kOn~~!pOm~~!uOk~~!xP!_!`!{~#QOX~~#TWOY#QZr#Qrs#ms#O#Q#O#P#r#P;'S#Q;'S;=`$n<%lO#Q~#rO_~~#uRO;'S#Q;'S;=`$O;=`O#Q~$RXOY#QZr#Qrs#ms#O#Q#O#P#r#P;'S#Q;'S;=`$n;=`<%l#Q<%lO#Q~$qP;=`<%l#Q~$yOt~~%OOu~~%TWs~z{%O}!O%O!O!P%O!P!Q%O!Q![%O!c!}%O#R#S%O#T#o%O~%rOd~~%wOV~~%|PZ~!_!`&P~&UOY~~&ZOW~~&`P]~!_!`&c~&hO[~",
+  tokenData: "&w~RfXY!gYZ!l]^!qpq!vqr!{rs#Wwx$zxy%ryz%wz{$z|}$z}!O%|!O!P$z!P!Q$z!Q![$z![!]&R!^!_&W!_!`&e!`!a&j!c!}$z#R#S$z#T#o$z~!lOl~~!qOn~~!vOm~~!{Ok~~#OP!_!`#R~#WOX~~#ZWOY#WZr#Wrs#ss#O#W#O#P#x#P;'S#W;'S;=`$t<%lO#W~#xO_~~#{RO;'S#W;'S;=`$U;=`O#W~$XXOY#WZr#Wrs#ss#O#W#O#P#x#P;'S#W;'S;=`$t;=`<%l#W<%lO#W~$wP;=`<%l#W~%PZs~qr$zwx$zz{$z|}$z}!O$z!O!P$z!P!Q$z!Q![$z!c!}$z#R#S$z#T#o$z~%wOt~~%|Ou~~&ROd~~&WOV~~&]PZ~!_!`&`~&eOY~~&jOW~~&oP]~!_!`&r~&wO[~",
   tokenizers: [0],
   topRules: {"Query":[0,1]},
   specialized: [{term: 35, get: (value: keyof typeof spec_identifier) => spec_identifier[value] || -1}],

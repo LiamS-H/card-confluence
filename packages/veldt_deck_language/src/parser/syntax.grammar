@@ -4,10 +4,10 @@
 
 Statement { DomainDefinition | TagDefinition | GroupDefinition | ViewDefinition }
 
-Query { queryContent }
+Query { QueryContent+ }
 
 DomainDefinition {
-  DomainKeyword "[" Query "]"
+  DomainKeyword "[" Query? "]"
 }
 
 Params {
@@ -55,13 +55,13 @@ MatchDefinition {
 }
 
 
-@external tokens scanQueryContent from "./tokens" { queryContent }
+@external tokens scanQueryContent from "./tokens" { QueryContent }
 
 @tokens {
   identifier { $[a-zA-Z0-9_\-]+ }
   "[" "]" "{" "}" "(" ")" "," ":"
   space { $[ \t\n\r]+ }
-  LineComment { "#" ![\\n]* }
+  LineComment { "#" ![\n]* }
   string { '"' (![\\\n"] | "\\" _)* '"' }
   unquotedString { ![ #"\t\r\n\v\f] ![ \t\r\n\v\f]* }
 }

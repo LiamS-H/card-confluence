@@ -339,4 +339,32 @@ mod tests {
             })
         );
     }
+
+    #[test]
+    fn test_bare_word_with_apos() {
+        assert_eq!(
+            p("liliana's"),
+            ScryfallExpr::Predicate(Predicate {
+                field: "name".into(),
+                op: Op::Colon,
+                value: "lilliana's".into(),
+                start: 0,
+                end: 9,
+            })
+        );
+    }
+
+    #[test]
+    fn test_bare_word_with_comma() {
+        assert_eq!(
+            p("skullbriar,"),
+            ScryfallExpr::Predicate(Predicate {
+                field: "name".into(),
+                op: Op::Colon,
+                value: "skullbriar,".into(),
+                start: 0,
+                end: 11,
+            })
+        );
+    }
 }

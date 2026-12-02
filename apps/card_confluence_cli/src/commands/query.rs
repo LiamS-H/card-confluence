@@ -5,8 +5,8 @@ use card_confluence_db::{
     query_parser::parse_query,
 };
 use datafusion::{
-    arrow::util::pretty::pretty_format_batches, logical_expr::col, prelude::SessionContext,
-    arrow::array::Array,
+    arrow::array::Array, arrow::util::pretty::pretty_format_batches, logical_expr::col,
+    prelude::SessionContext,
 };
 use object_store::ObjectStore;
 use rustyline::completion::{Completer, Pair};
@@ -26,11 +26,16 @@ struct QueryHelper {
     handle: Handle,
 }
 
+// search is the user text, target is the suggestion
 pub fn score_subsequence<A: AsRef<str>, B: AsRef<str>>(search: A, target: B) -> i32 {
     let mut score = 0;
     let mut target_chars = target.as_ref().chars();
     let mut consecutive = 0;
     let mut position = 0;
+
+    if search.as_ref().len() == 0 {
+        return 1;
+    }
 
     for q_char in search.as_ref().chars() {
         let mut matched = false;
@@ -127,10 +132,7 @@ impl Highlighter for QueryHelper {}
 
 impl Validator for QueryHelper {}
 
-pub async fn exec(
-    parquet_store: Arc<dyn ObjectStore>,
-    text: String,
-) -> Result<()> {
+pub async fn exec(parquet_store: Arc<dyn ObjectStore>, text: String) -> Result<()> {
     let paths = get_latest_paths(parquet_store.clone()).await?;
     let ctx = get_context(parquet_store, paths).await?;
 
@@ -138,7 +140,6 @@ pub async fn exec(
     let df = ctx.execute_logical_plan(plan).await?;
 
     let df = df.select(vec![col("name")])?;
-    eprintln!("found {} cards", df.clone().count().await?);
 
     let batches = df.collect().await?;
 

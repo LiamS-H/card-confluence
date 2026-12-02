@@ -119,18 +119,42 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError> {
 
             '"' => {
                 pos += 1;
-                let inner_start = pos;
-                while pos < chars.len() && chars[pos] != '"' {
-                    if chars[pos] == '\\' {
-                        pos += 1;
+                let mut value = String::new();
+                let mut closed = false;
+
+                while pos < chars.len() {
+                    match chars[pos] {
+                        '"' => {
+                            pos += 1;
+                            closed = true;
+                            break;
+                        }
+                        '\\' => {
+                            pos += 1;
+                            if pos >= chars.len() {
+                                return Err(LexError("Trailing escape in quoted string".into()));
+                            }
+                            match chars[pos] {
+                                '"' | '\\' => value.push(chars[pos]),
+                                other => {
+                                    return Err(LexError(format!(
+                                        "Invalid escape '\\{other}' at position {pos}"
+                                    )));
+                                }
+                            }
+                            pos += 1;
+                        }
+                        c => {
+                            value.push(c);
+                            pos += 1;
+                        }
                     }
-                    pos += 1;
                 }
-                if pos >= chars.len() {
+
+                if !closed {
                     return Err(LexError("Unterminated quoted string".into()));
                 }
-                let value: String = chars[inner_start..pos].iter().collect();
-                pos += 1;
+
                 tokens.push(Token {
                     kind: TokenKind::Value(value),
                     start: start + 1,
@@ -139,15 +163,24 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError> {
                 continue;
             }
 
-            c if c.is_alphanumeric() || c == '_' || c == '*' || c == '/' || c == '.' => {
+            c if c.is_alphanumeric()
+                || c == '_'
+                || c == '*'
+                || c == '/'
+                || c == '.'
+                || c == ','
+                || c == '\'' =>
+            {
                 let inner_start = pos;
                 while pos < chars.len()
                     && (chars[pos].is_alphanumeric()
                         || chars[pos] == '_'
                         || chars[pos] == '-'
-                        || chars[pos] == '.'
                         || chars[pos] == '*'
-                        || chars[pos] == '/')
+                        || chars[pos] == '/'
+                        || chars[pos] == '.'
+                        || chars[pos] == ','
+                        || chars[pos] == '\'')
                 {
                     pos += 1;
                 }
