@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button } from '$components/ui/button';
+	import { Input } from '$components/ui/input';
 
 	let email = $state('');
 	let password = $state('');
@@ -47,39 +48,39 @@
 		>
 			<div>
 				<label for="name" class="block text-sm font-medium">Username</label>
-				<input
+				<Input
 					type="text"
 					id="username"
 					bind:value={name}
 					required
 					autocomplete="username"
-					class="w-full border border-white bg-black px-3 py-2 focus:ring-2 focus:ring-white focus:outline-none"
+					class="w-full"
 				/>
 			</div>
 			<div>
 				<label for="email" class="block text-sm font-medium">Email</label>
-				<input
+				<Input
 					type="email"
 					id="email"
 					bind:value={email}
 					required
 					autocomplete="email"
-					class="w-full border border-white bg-black px-3 py-2 focus:ring-2 focus:ring-white focus:outline-none"
+					class="w-full"
 				/>
 			</div>
 			<div>
 				<label for="password" class="block text-sm font-medium">Password</label>
-				<input
+				<Input
 					type="password"
 					id="password"
 					bind:value={password}
 					required
 					autocomplete="new-password"
-					class="w-full border border-white bg-black px-3 py-2 focus:ring-2 focus:ring-white focus:outline-none"
+					class="w-full"
 				/>
 			</div>
 			<Button
-				width="full"
+				class="w-full"
 				size="lg"
 				variant="full"
 				type="submit"

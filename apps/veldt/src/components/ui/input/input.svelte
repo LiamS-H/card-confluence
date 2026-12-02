@@ -9,7 +9,7 @@
 		variant,
 		size,
 		ref = $bindable(null),
-		type = 'button',
+		type = 'text',
 		disabled,
 		focus = false,
 		value = $bindable(),
@@ -21,6 +21,7 @@
 	bind:this={ref}
 	bind:value
 	class={cn(inputVariants({ intent, variant, size }), className)}
+	{type}
 	data-slot={dataSlot}
 	tabindex={disabled ? -1 : undefined}
 	{disabled}
