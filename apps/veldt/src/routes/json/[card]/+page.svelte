@@ -21,11 +21,11 @@
 {#if !query}
 	<span>{uuid_error}</span>
 {:else}
-	{#if query.card.loading}
+	{#if query.card.state.loading}
 		<span>loading...</span>
-	{:else if query.card.error}
-		<span>{query.card.error}</span>
+	{:else if query.card.state.error}
+		<span>{query.card.state.error}</span>
 	{:else}
-		<CardJson card={query.card.result} />
+		<CardJson card={query.card.state.result} />
 	{/if}
 {/if}
