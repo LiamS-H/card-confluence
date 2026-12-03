@@ -6,7 +6,7 @@ import {
 	type LedgerOnUpdateCallback,
 	type TransactionField,
 	type Zone
-} from '@repo/schema-sync';
+} from '@veldt/yjs-schema';
 
 import type * as Veldt from 'codemirror-lang-veldt-deck';
 import { untrack } from 'svelte';

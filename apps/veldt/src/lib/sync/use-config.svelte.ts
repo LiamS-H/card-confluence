@@ -1,5 +1,5 @@
 import { sync_client } from '$lib/sync/client';
-import { initializeConfig, type ConfigStruct, type ConfigSerialized } from '@repo/schema-sync';
+import { initializeConfig, type ConfigStruct, type ConfigSerialized } from '@veldt/yjs-schema';
 import { browser } from '$app/environment';
 
 class ConfigState {

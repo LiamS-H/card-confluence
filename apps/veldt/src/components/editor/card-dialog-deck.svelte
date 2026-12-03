@@ -11,7 +11,7 @@
 	import { use_deck_edit } from '$lib/editor';
 	import { Button } from '$components/ui/button';
 	import { string_to_uuid, uuid_key } from '@repo/ts-utils/uuid';
-	import { type DeckZone } from '@repo/schema-sync';
+	import { type DeckZone } from '@veldt/yjs-schema';
 	import CardOptionsDeck from './card-options-deck.svelte';
 	import CardOptionsDeckFull from './card-options-deck-full.svelte';
 	import * as Accordion from '$components/ui/accordion';

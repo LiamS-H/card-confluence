@@ -8,7 +8,7 @@ import {
 	variantKey,
 	type LedgerOnUpdateCallback,
 	DeckLedger
-} from '@repo/schema-sync';
+} from '@veldt/yjs-schema';
 
 export class DeckCardInterface {
 	private state: DeckState = $state({});

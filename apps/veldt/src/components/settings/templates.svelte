@@ -5,7 +5,7 @@
 		deleteTemplate,
 		updateTemplate,
 		type TemplateStruct
-	} from '@repo/schema-sync';
+	} from '@veldt/yjs-schema';
 	import { Button } from '$components/ui/button';
 	import { Input } from '$components/ui/input';
 	import ActiveTemplate from './active-template.svelte';

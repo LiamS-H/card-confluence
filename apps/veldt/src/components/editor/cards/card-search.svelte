@@ -3,7 +3,7 @@
 	import Search from '$components/query/query-doc.svelte';
 	import VirtualGrid from '$components/virtual-grid.svelte';
 	import { Button } from '$components/ui/button';
-	import type { DeckZone } from '@repo/schema-sync';
+	import type { DeckZone } from '@veldt/yjs-schema';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { use_deck_edit } from '$lib/editor';

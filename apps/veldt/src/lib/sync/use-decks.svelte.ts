@@ -1,4 +1,4 @@
-import type { DeckStruct } from '@repo/schema-sync';
+import type { DeckStruct } from '@veldt/yjs-schema';
 import { sync_client } from './client';
 import * as Y from 'yjs';
 

@@ -4,7 +4,7 @@
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
 	import { typedEntries } from '@repo/ts-utils/object';
 	import { string_to_uuid } from '@repo/ts-utils/uuid';
-	import { parseVariantKey, type Zone } from '@repo/schema-sync';
+	import { parseVariantKey, type Zone } from '@veldt/yjs-schema';
 	import CardOptionsDeck from '../card-options-deck.svelte';
 
 	const {

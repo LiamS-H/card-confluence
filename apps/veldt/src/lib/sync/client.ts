@@ -8,11 +8,11 @@ import {
 	type ConfigStruct,
 	getConfigRoot,
 	type TemplateSerialized
-} from '@repo/schema-sync';
+} from '@veldt/yjs-schema';
 
 import { Channel } from '@repo/ts-utils/browser/channel';
 import { browser } from '$app/environment';
-import type { FormatOverrides } from '@repo/schema-sync/src/format';
+import type { FormatOverrides } from '@veldt/yjs-schema/src/format';
 import { format_details } from '$lib/formats';
 
 export interface YjsEvent {

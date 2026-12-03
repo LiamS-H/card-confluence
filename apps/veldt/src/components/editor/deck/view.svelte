@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type NormalizedView } from '$lib/editor';
 	import { use_settings } from '$lib/settings';
-	import type { Zone } from '@repo/schema-sync';
+	import type { Zone } from '@veldt/yjs-schema';
 	import Tag from './tag.svelte';
 
 	const { view, width, zone }: { view: NormalizedView; width: number; zone: Zone } = $props();

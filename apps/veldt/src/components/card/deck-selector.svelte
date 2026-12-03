@@ -3,7 +3,7 @@
 
 	import { Button } from '$components/ui/button';
 	import { DeckCardInterface } from '$lib/sync/deck-card-interface.svelte';
-	import { DeckLedger, type DeckStruct } from '@repo/schema-sync';
+	import { DeckLedger, type DeckStruct } from '@veldt/yjs-schema';
 
 	const {
 		oracle_id,

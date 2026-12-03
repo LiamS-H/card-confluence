@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DeckStruct } from '@repo/schema-sync';
+	import type { DeckStruct } from '@veldt/yjs-schema';
 	import { sync_client } from '$lib/sync/client';
 	import { Input } from '$components/ui/input';
 	import Document from './document/document.svelte';

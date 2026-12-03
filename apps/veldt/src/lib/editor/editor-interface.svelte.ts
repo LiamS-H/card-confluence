@@ -1,13 +1,13 @@
 import * as Y from 'yjs';
 import { DeckCardInterface } from '$lib/sync/deck-card-interface.svelte';
-import { DeckLedger, type DeckStruct, type LedgerOnUpdateCallback } from '@repo/schema-sync';
+import { DeckLedger, type DeckStruct, type LedgerOnUpdateCallback } from '@veldt/yjs-schema';
 import { getContext, setContext } from 'svelte';
 import { type TagDocStateOnParsedCallback, TagDocState } from '$lib/editor/tag-doc.svelte';
 import type { VeldtSettings } from '$lib/settings';
 import { typedEntries, type DeepPartial } from '@repo/ts-utils/object';
 import { ViewStateInterface } from './view-state.svelte';
 import { sync_client } from '$lib/sync/client';
-import type { FormatOverrides, FormatDetails } from '@repo/schema-sync/src/format';
+import type { FormatOverrides, FormatDetails } from '@veldt/yjs-schema/src/format';
 import { get_format_details, combine_format_details } from '$lib/formats';
 
 const DECK_CARD_INTERFACE_KEY = Symbol('deck_card_interface');

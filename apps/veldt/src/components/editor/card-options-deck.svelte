@@ -4,7 +4,7 @@
 	import { use_deck_edit } from '$lib/editor';
 	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import type { Card as CardObj, Print } from '@card-confluence/wasm-browser';
-	import type { DeckZone } from '@repo/schema-sync';
+	import type { DeckZone } from '@veldt/yjs-schema';
 
 	const props: {
 		card: CardObj;

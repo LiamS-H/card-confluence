@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TagDoc } from '$components/tag-doc';
 	import { TagDocState } from '$lib/editor';
-	import type { TemplateStruct } from '@repo/schema-sync';
+	import type { TemplateStruct } from '@veldt/yjs-schema';
 
 	const { template }: { template: TemplateStruct } = $props();
 

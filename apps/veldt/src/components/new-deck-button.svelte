@@ -5,7 +5,7 @@
 
 	import { sync_client } from '$lib/sync/client';
 	import Input from './ui/input/input.svelte';
-	import type { FormatDetails, FormatOverrides } from '@repo/schema-sync/src/format';
+	import type { FormatDetails, FormatOverrides } from '@veldt/yjs-schema/src/format';
 	import {
 		combine_format_details,
 		get_cannonical_format_name,

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { use_deck_edit } from '$lib/editor';
-	import type { Zone } from '@repo/schema-sync';
+	import type { Zone } from '@veldt/yjs-schema';
 	import View from './view.svelte';
 
 	const { view_id, zone, width }: { view_id: string; zone: Zone; width: number } = $props();

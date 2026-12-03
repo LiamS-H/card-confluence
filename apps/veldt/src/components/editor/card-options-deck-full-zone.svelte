@@ -2,7 +2,7 @@
 	import { Button } from '$components/ui/button';
 	import { Input } from '$components/ui/input';
 	import { use_deck_edit } from '$lib/editor';
-	import type { DeckZone } from '@repo/schema-sync';
+	import type { DeckZone } from '@veldt/yjs-schema';
 
 	const props: {
 		zone: DeckZone;

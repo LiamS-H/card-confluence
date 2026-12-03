@@ -1,5 +1,5 @@
 {
-  "name": "@repo/schema-sync",
+  "name": "@veldt/yjs-schema",
   "version": "0.0.0",
   "private": true,
   "main": "./src/index.ts",

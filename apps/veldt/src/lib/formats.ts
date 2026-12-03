@@ -1,4 +1,4 @@
-import type { FormatOverrides, FormatDetails } from '@repo/schema-sync';
+import type { FormatOverrides, FormatDetails } from '@veldt/yjs-schema';
 import type { Branded } from '@repo/ts-utils/branded';
 import Fuse from 'fuse.js';
 
