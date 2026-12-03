@@ -170,7 +170,7 @@ async function reconcile(cfg: Config, interrupted: Promise<void>) {
 	interrupted.then(() => (stale = true));
 
 	const [remote, remote_err] = await get_remote_metadata(PUBLIC_PARQUET_LATEST);
-	if (remote_err) console.warn('[worker] unable to read remote metadata', remote_err);
+	if (remote_err !== null) console.warn('[worker] unable to read remote metadata', remote_err);
 
 	// ── http only ──
 	if (!cfg.use_local) {

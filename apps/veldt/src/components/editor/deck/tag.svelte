@@ -2,8 +2,8 @@
 	import { ResultCard } from '$components/card';
 	import type { NormalizedExclusionTag, NormalizedTag, NormalizedUnionTag } from '$lib/editor';
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
-	import { typedEntries } from '$lib/utils/object';
-	import { string_to_uuid } from '$lib/utils/uuid';
+	import { typedEntries } from '@repo/ts-utils/object';
+	import { string_to_uuid } from '@repo/ts-utils/uuid';
 	import { parseVariantKey, type Zone } from '@repo/schema-sync';
 	import CardOptionsDeck from '../card-options-deck.svelte';
 

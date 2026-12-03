@@ -10,9 +10,6 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import CardDialog from './card-dialog-deck.svelte';
-	import { ResultCard } from '$components/card';
-	import { string_to_uuid } from '$lib/utils/uuid';
-	import CardOptionsDeck from './card-options-deck.svelte';
 
 	const { deck }: { deck: DeckStruct } = $props();
 

@@ -24,7 +24,7 @@ import type {
 	MetaDataSource
 } from '@card-confluence/wasm-browser';
 import { get_local_settings } from '$lib/settings';
-import { uuid_key, type UUIDKey } from '$lib/utils/uuid';
+import { uuid_key, type UUIDKey } from '@repo/ts-utils/uuid';
 import { QueryResultArrayBufferView } from './query-result';
 
 export type { Print };

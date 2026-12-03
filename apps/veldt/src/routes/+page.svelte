@@ -8,7 +8,7 @@
 	import VirtualGrid from '$components/virtual-grid.svelte';
 	import { CardDialog } from '$components/card-dialog';
 	import { use_settings } from '$lib/settings';
-	import { string_to_uuid } from '$lib/utils/uuid';
+	import { string_to_uuid } from '@repo/ts-utils/uuid';
 
 	let query = $derived(page.url.searchParams.get('q') ?? '');
 	const url_card = $derived(page.url.searchParams.get('card'));

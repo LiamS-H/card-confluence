@@ -13,7 +13,6 @@ export function download_db(
 	const { promise, resolve } = Promise.withResolvers<DownloadResponse>();
 	const worker = new DownLoadWorker();
 
-	// Terminating on settle is the handle-release guarantee: the thread dies, its handles die.
 	const finish = (response: DownloadResponse) => {
 		worker.terminate();
 		resolve(response);

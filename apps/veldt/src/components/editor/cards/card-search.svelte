@@ -11,7 +11,7 @@
 	import { ResultCard } from '$components/card';
 	import CardOptionsDeck from '../card-options-deck.svelte';
 	import { use_settings } from '$lib/settings';
-	import { uuid_to_string } from '$lib/utils/uuid';
+	import { uuid_to_string } from '@repo/ts-utils/uuid';
 
 	const deck = use_deck_edit();
 

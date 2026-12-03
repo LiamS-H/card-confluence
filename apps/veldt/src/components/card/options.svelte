@@ -8,7 +8,7 @@
 
 	import * as Popover from '$components/ui/popover';
 	import * as Card from '$components/ui/card';
-	import { uuid_to_string } from '$lib/utils/uuid';
+	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
 	import DeckSelector from './deck-selector.svelte';
 

@@ -1,5 +1,5 @@
 import type { FormatOverrides, FormatDetails } from '@repo/schema-sync';
-import type { Branded } from './utils/branded';
+import type { Branded } from '@repo/ts-utils/branded';
 import Fuse from 'fuse.js';
 
 export type Format = Branded<string, 'format'>;

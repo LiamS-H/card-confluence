@@ -26,6 +26,7 @@
         "@repo/auth": "workspace:*",
         "@repo/schema": "workspace:*",
         "@repo/schema-sync": "workspace:*",
+        "@repo/ts-utils": "workspace:*",
         "@uwdata/flechette": "^2.4.0",
         "bits-ui": "^2.19.0",
         "clsx": "^2.1.1",
@@ -154,6 +155,10 @@
       "devDependencies": {
         "@scryfall/api-types": "^1.0.0-alpha.4",
       },
+    },
+    "packages/ts-utils": {
+      "name": "@repo/ts-utils",
+      "version": "0.0.0",
     },
     "packages/veldt_deck_language": {
       "name": "codemirror-lang-veldt-deck",
@@ -434,6 +439,8 @@
     "@repo/schema": ["@repo/schema@workspace:packages/schema"],
 
     "@repo/schema-sync": ["@repo/schema-sync@workspace:packages/schema_sync"],
+
+    "@repo/ts-utils": ["@repo/ts-utils@workspace:packages/ts-utils"],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.9", "", { "os": "android", "cpu": "arm" }, "sha512-tNISae1QEf/vkb3xkRcjV5SEdzPE97We5IVaa2Z8jSszQPZ8U60B/YCYpw4QI7VidYsBtKavczXf+DyDs9WGxw=="],
 

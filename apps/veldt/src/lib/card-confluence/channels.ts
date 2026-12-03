@@ -1,4 +1,4 @@
-import { Channel } from '$lib/utils/channel';
+import { Channel } from '@repo/ts-utils/browser/channel';
 import type {
 	QueryWorkerEvent,
 	QueryWorkerRequest,

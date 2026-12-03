@@ -1,4 +1,4 @@
-import { typedEntries } from '$lib/utils/object';
+import { typedEntries } from '@repo/ts-utils/object';
 import {
 	type DeckZone,
 	type Zone,

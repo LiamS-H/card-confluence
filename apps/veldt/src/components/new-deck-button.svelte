@@ -15,7 +15,7 @@
 	import FormatSelector from '$components/format-selector.svelte';
 	import Combobox, { type ComboboxItem } from './ui/combobox';
 	import { use_config } from '$lib/sync/use-config.svelte';
-	import { typedEntries } from '$lib/utils/object';
+	import { typedEntries } from '@repo/ts-utils/object';
 	import { parseVeldtDeck, type View } from 'codemirror-lang-veldt-deck';
 
 	let isOpen = $state(false);

@@ -5,7 +5,7 @@
 	import CardInfoError from './card-info-error.svelte';
 	import CardInfoSkeleton from './card-info-skeleton.svelte';
 	import * as Dialog from '$components/ui/dialog';
-	import { uuid_key } from '$lib/utils/uuid';
+	import { uuid_key } from '@repo/ts-utils/uuid';
 
 	const {
 		oracle_id,

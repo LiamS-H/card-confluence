@@ -1,5 +1,5 @@
-import { Channel } from '$lib/utils/channel';
-import { deepAssign, type DeepPartial } from '$lib/utils/object';
+import { Channel } from '@repo/ts-utils/browser/channel';
+import { deepAssign, type DeepPartial } from '@repo/ts-utils/object';
 
 const key = 'LocalSettings';
 export const LocalSettingsChannel = new Channel<DeepPartial<LocalSettings>>(key);
@@ -64,6 +64,8 @@ export function set_local_settings(partial_settings: DeepPartial<LocalSettings>)
 		const string = JSON.stringify(shared_settings);
 		console.log('[settings] new ', string);
 		window.localStorage.setItem(key, string);
-		LocalSettingsChannel.postMessage($state.snapshot(partial_settings) as DeepPartial<LocalSettings>);
+		LocalSettingsChannel.postMessage(
+			$state.snapshot(partial_settings) as DeepPartial<LocalSettings>
+		);
 	}
 }

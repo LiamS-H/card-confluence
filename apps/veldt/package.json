@@ -57,6 +57,7 @@
 		"@repo/auth": "workspace:*",
 		"@repo/schema": "workspace:*",
 		"@repo/schema-sync": "workspace:*",
+		"@repo/ts-utils": "workspace:*",
 		"@uwdata/flechette": "^2.4.0",
 		"bits-ui": "^2.19.0",
 		"clsx": "^2.1.1",

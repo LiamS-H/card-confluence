@@ -11,9 +11,9 @@ import {
 import type * as Veldt from 'codemirror-lang-veldt-deck';
 import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
-import { string_to_uuid } from '$lib/utils/uuid';
+import { string_to_uuid } from '@repo/ts-utils/uuid';
 import { query_client, type QueryResponse } from '$lib/card-confluence/client.svelte';
-import { typedEntries } from '$lib/utils/object';
+import { typedEntries } from '@repo/ts-utils/object';
 
 type Objects = TagDocState['parsed']['objects'];
 

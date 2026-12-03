@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { use_card } from '$lib';
-	import { string_to_uuid } from '$lib/utils/uuid';
+	import { string_to_uuid } from '@repo/ts-utils/uuid';
 	import CardJson from './card-json.svelte';
 
 	const [uuid, uuid_error] = $derived.by(() => {

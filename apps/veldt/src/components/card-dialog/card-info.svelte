@@ -14,7 +14,7 @@
 		legalities_as_short_sorted,
 		card_as_json
 	} from '$lib/card-confluence/utils';
-	import { uuid_to_string } from '$lib/utils/uuid';
+	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import CopyButton from '$components/copy-button.svelte';
 	import Json from '$components/json.svelte';
 	import { Button } from '$components/ui/button';

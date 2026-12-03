@@ -8,7 +8,7 @@
 	import type { Snippet } from 'svelte';
 	import Options from './options.svelte';
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
-	import { uuid_to_string } from '$lib/utils/uuid';
+	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import { set_hovered_card, clear_hovered_card } from '$lib/hover.svelte';
 
 	export type OptionsSnippet = Snippet<[{ card: CardObj; print: Print; variant: CardVariant }]>;

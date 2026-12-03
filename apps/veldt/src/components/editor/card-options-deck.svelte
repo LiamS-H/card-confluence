@@ -2,7 +2,7 @@
 	import { Button } from '$components/ui/button';
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
 	import { use_deck_edit } from '$lib/editor';
-	import { uuid_to_string } from '$lib/utils/uuid';
+	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import type { Card as CardObj, Print } from '@card-confluence/wasm-browser';
 	import type { DeckZone } from '@repo/schema-sync';
 

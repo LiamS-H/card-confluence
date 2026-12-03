@@ -1,6 +1,6 @@
 import type { Print, Ruling, Card } from '@card-confluence/wasm-browser';
 import type { DetailedCard } from './client.svelte';
-import { uuid_to_string } from '$lib/utils/uuid';
+import { uuid_to_string } from '@repo/ts-utils/uuid';
 
 export function price_from_print(print: Print): string {
 	if (print.prices.usd) {

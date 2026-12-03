@@ -1,4 +1,3 @@
-// 1. Define a helper type for partial nested objects
 export type DeepPartial<T> = {
 	[P in keyof T]?: DeepPartial<T[P]>;
 };
@@ -9,9 +8,10 @@ export function deepAssign(target: any, source: any) {
 			if (!target[key]) target[key] = {};
 			deepAssign(target[key], source[key]);
 		} else {
-			target[key] = source[key]; // This precise assignment triggers fine-grained reactivity
+			target[key] = source[key];
 		}
 	}
 }
-export const typedEntries = <T extends object>(o: T) =>
-	Object.entries(o) as [keyof T, T[keyof T]][];
+export function typedEntries<T extends object>(o: T) {
+	return Object.entries(o) as [keyof T, T[keyof T]][];
+}

@@ -10,7 +10,7 @@
 	import * as Dialog from '$components/ui/dialog';
 	import { use_deck_edit } from '$lib/editor';
 	import { Button } from '$components/ui/button';
-	import { string_to_uuid, uuid_key } from '$lib/utils/uuid';
+	import { string_to_uuid, uuid_key } from '@repo/ts-utils/uuid';
 	import { type DeckZone } from '@repo/schema-sync';
 	import CardOptionsDeck from './card-options-deck.svelte';
 	import CardOptionsDeckFull from './card-options-deck-full.svelte';
