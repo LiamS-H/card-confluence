@@ -1,17 +1,53 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { EditorState } from '@codemirror/state';
-	import { EditorView } from '@codemirror/view';
+	import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
+	import { EditorView, placeholder as PlaceholderExtension } from '@codemirror/view';
 	import { cardconfluenceWithContext } from 'codemirror-lang-cardconfluence';
 	import { query_client } from '$lib';
-	import { veldtSetup } from '$lib/codemirror';
+	import { veldt_style_extensions, type CodemirrorVeldtStyleVariant } from '$lib/codemirror';
+	import type * as Veldt from 'codemirror-lang-veldt-deck';
+	import { completionStatus } from '@codemirror/autocomplete';
+	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	const { doc, onDocChange }: { doc: string; onDocChange: (doc: string) => void } = $props();
+	// TODO: make the with domain completion work
+
+	let {
+		doc = $bindable(''),
+		deck,
+		view = $bindable(),
+		focused = $bindable(false),
+		autofocus = true,
+		completing = $bindable(false),
+		placeholder = '',
+		variant = 'default',
+		extensions = [],
+		ariaAttrs = {},
+		onDocChange,
+		onSubmit,
+		onFocus,
+		onBlur
+	}: {
+		doc?: string;
+		deck?: Veldt.Deck | undefined;
+		view?: EditorView;
+		focused?: boolean;
+		autofocus?: boolean;
+		completing?: boolean;
+		placeholder?: string;
+		variant?: CodemirrorVeldtStyleVariant;
+		extensions?: Extension[];
+		ariaAttrs?: Record<string, string>;
+		onDocChange?: (doc: string) => void;
+		onSubmit?: () => void;
+		onFocus?: () => void;
+		onBlur?: () => void;
+	} = $props();
 
 	const getDoc = () => doc;
 
 	let editorContainer: HTMLDivElement;
-	let view: EditorView;
+
+	const aria = new Compartment();
 
 	onMount(() => {
 		const state = EditorState.create({
@@ -29,25 +65,56 @@
 						);
 					}
 				}),
-				veldtSetup,
+				PlaceholderExtension(placeholder),
 				EditorView.updateListener.of((update) => {
+					completing = completionStatus(update.state) !== null;
 					if (update.docChanged) {
-						onDocChange(update.state.doc.toString());
+						doc = update.state.doc.toString();
+						onDocChange?.(doc);
 					}
-				})
+					if (update.focusChanged) {
+						const hasFocus = update.view.hasFocus;
+						focused = hasFocus;
+						if (hasFocus) {
+							onFocus?.();
+						} else {
+							onBlur?.();
+						}
+					}
+					for (const tr of update.transactions) {
+						if (tr.isUserEvent('input.complete')) {
+							onSubmit?.();
+						}
+					}
+				}),
+				aria.of(EditorView.contentAttributes.of(ariaAttrs)),
+				...extensions,
+				...veldt_style_extensions(variant)
 			]
 		});
 
-		view = new EditorView({
+		const instance = new EditorView({
 			state,
 			parent: editorContainer
 		});
 
-		view.focus();
+		view = instance;
+
+		if (autofocus) {
+			instance.focus();
+		}
 
 		return () => {
-			view.destroy();
+			instance.destroy();
 		};
+	});
+
+	$effect(() => {
+		if (focused) {
+			view?.focus();
+		} else {
+			view?.contentDOM.blur();
+		}
 	});
 
 	$effect(() => {
@@ -58,6 +125,10 @@
 				changes: { from: 0, to: c_view.state.doc.length, insert: doc }
 			});
 		}
+	});
+	$effect(() => {
+		const attrs = ariaAttrs;
+		view?.dispatch({ effects: aria.reconfigure(EditorView.contentAttributes.of(attrs)) });
 	});
 </script>
 

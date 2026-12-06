@@ -39,10 +39,14 @@
 	}
 
 	$effect(() => {
+		if (!ref) return;
 		update();
+		const io = new IntersectionObserver(update);
+		io.observe(ref);
 		window.addEventListener('scroll', update, { capture: true, passive: true });
 		window.addEventListener('resize', update, { passive: true });
 		return () => {
+			io.disconnect();
 			window.removeEventListener('scroll', update, { capture: true });
 			window.removeEventListener('resize', update);
 		};

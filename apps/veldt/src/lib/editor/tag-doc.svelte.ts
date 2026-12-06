@@ -14,7 +14,7 @@ import {
 } from 'codemirror-lang-veldt-deck';
 import { cardconfluenceWithContext } from 'codemirror-lang-cardconfluence';
 import { yCollab } from 'y-codemirror.next';
-import { veldtSetup } from '$lib/codemirror';
+import { veldt_style_extensions } from '$lib/codemirror';
 
 export type TagDocStateOnParsedCallback = (
 	parsed: VeldtDeckParsed,
@@ -32,7 +32,7 @@ export class TagDocState {
 		const state = EditorState.create({
 			doc: ytext.toJSON(),
 			extensions: [
-				veldtSetup,
+				veldt_style_extensions(),
 				veldtDeck(),
 				cardconfluenceWithContext({
 					complete: async (pos: number) => {

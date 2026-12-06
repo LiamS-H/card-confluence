@@ -33,6 +33,8 @@
 	// TODO: this could be very useful and bindable by parent for optimistic updating
 	let highlighted_index = $state<number | null>(null);
 
+	// TODO: add scroll into view logic
+
 	const completion = $derived.by(() => {
 		if (highlighted_index === null) return;
 		const item = normalized_items[highlighted_index];
@@ -103,6 +105,7 @@
 							highlighted_index = index;
 							onHighlight(normalized_items[highlighted_index]);
 						}}
+						class={!itemSnippet ? styles.item() : undefined}
 					>
 						{#if itemSnippet}
 							{@render itemSnippet({ item, highlighted: highlighted_index === index })}

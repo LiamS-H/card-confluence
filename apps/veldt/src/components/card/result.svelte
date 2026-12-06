@@ -10,6 +10,7 @@
 	import type { CardVariant } from '$lib/settings/settings-local.svelte';
 	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import { set_hovered_card, clear_hovered_card } from '$lib/hover.svelte';
+	import type { MouseEventHandler } from 'svelte/elements';
 
 	export type OptionsSnippet = Snippet<[{ card: CardObj; print: Print; variant: CardVariant }]>;
 
@@ -28,7 +29,7 @@
 		width: string | number;
 		options?: OptionsSnippet | null;
 		variant: CardVariant;
-		onclick?: undefined | (() => void);
+		onclick?: undefined | MouseEventHandler<HTMLButtonElement>;
 	} = $props();
 </script>
 
@@ -90,9 +91,15 @@
 				style:width={`${width}px`}
 			>
 				{@render options({ print, card })}
-				<a class="flex grow" {href} data-sveltekit-noscroll>
-					<CardTile {card} />
-				</a>
+				{#if actions.onclick}
+					<button class="flex grow" {...actions}>
+						<CardTile {card} />
+					</button>
+				{:else}
+					<a class="flex grow" {...actions} data-sveltekit-noscroll>
+						<CardTile {card} />
+					</a>
+				{/if}
 			</div>
 		{/if}
 	{/snippet}

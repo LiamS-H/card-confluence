@@ -8,8 +8,9 @@ export const comboboxVariants = tv({
 		input: 'peer w-full border-0 bg-transparent outline-none focus:ring-0',
 		completion:
 			'pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-foreground opacity-50',
-		content: 'z-200 min-w-48 w-[var(--bits-combobox-anchor-width,auto)] border-2 bg-background p-1',
-		item: 'w-full cursor-default border-2 border-background data-[highlighted]:bg-foreground/5 data-[disabled]:opacity-50'
+		content:
+			'z-200 min-w-48 w-[var(--bits-combobox-anchor-width,auto)] border-2 bg-background p-1 text-foreground',
+		item: 'w-full cursor-default border-2 border-background data-[highlighted]:bg-foreground/10 data-[disabled]:opacity-50'
 	},
 	variants: {
 		intent: {
