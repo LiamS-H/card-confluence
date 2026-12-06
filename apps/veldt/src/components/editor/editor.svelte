@@ -105,19 +105,21 @@
 	<div class="relative flex h-full w-full flex-col">
 		<div class="sticky top-10 z-10 flex bg-background">
 			{#each views as name, index (name)}
-				<Button
-					intent={name === view ? 'secondary' : 'primary'}
-					variant={name === view ? 'fixed' : 'outline'}
-					onclick={() => switch_tab(index)}
-				>
-					{name}
-				</Button>
+				{#if !(view === 'deck' && name === 'card +')}
+					<Button
+						intent={name === view ? 'secondary' : 'primary'}
+						variant={name === view ? 'fixed' : 'outline'}
+						onclick={() => switch_tab(index)}
+					>
+						{name}
+					</Button>
+				{/if}
 			{/each}
 		</div>
 		{#if view === 'tags'}
 			<Document {jump_to_query} />
 		{:else if view === 'deck'}
-			<Deck />
+			<Deck {jump_to_query} />
 		{:else if view === 'card +'}
 			<CardSearch />
 		{/if}
