@@ -169,7 +169,7 @@ export const completeCardConfluence: CompletionSource = async (context) => {
 	const pred_type = predicateTypeFromKeyword(cursor_keyword);
 	const context_completion = await query_context.complete(pos);
 
-	console.log('[cc] completion:', context_completion);
+	// console.log('[cc] completion:', context_completion);
 
 	const sections = new Map<string, CompletionSection>();
 	let options: Completion[] = context_completion.options.map((option) => {
@@ -204,7 +204,6 @@ export const completeCardConfluence: CompletionSource = async (context) => {
 	let { from, to } = context_completion;
 	let commitCharacters: string[] = [];
 	let apply: Completion['apply'];
-	console.log(`[cc] value:"${value}"`);
 	if (value.length > 1 && value.at(0) === '"' && value.at(-1) === '"') {
 		apply = (view, completion) => {
 			if (completion.label.includes('"')) {
