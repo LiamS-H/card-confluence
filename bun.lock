@@ -70,21 +70,6 @@
         "wrangler": "^4.63.0",
       },
     },
-    "apps/worker_sync": {
-      "name": "worker-sync",
-      "version": "0.0.0",
-      "dependencies": {
-        "@veldt/schema": "workspace:*",
-        "@veldt/yjs-schema": "workspace:*",
-        "lib0": "^0.2.99",
-        "y-protocols": "^1.0.6",
-        "yjs": "^13.6.22",
-      },
-      "devDependencies": {
-        "@cloudflare/workers-types": "^4.20250417.0",
-        "wrangler": "^4.38.0",
-      },
-    },
     "packages/auth": {
       "name": "@repo/auth",
       "version": "0.0.0",
@@ -109,10 +94,7 @@
         "tsdown": "0.23.0",
       },
     },
-    "packages/card_confluence_wasm_browser": {
-      "name": "@card-confluence/wasm-browser",
-    },
-    "packages/codemirror-lang-cardconfluence": {
+    "packages/card_confluence_codemirror": {
       "name": "codemirror-lang-cardconfluence",
       "version": "0.1.0",
       "dependencies": {
@@ -137,7 +119,14 @@
         "@codemirror/view": "^6.36.8",
       },
     },
-    "packages/codemirror-lang-veldt-deck": {
+    "packages/card_confluence_wasm_browser": {
+      "name": "@card-confluence/wasm-browser",
+    },
+    "packages/ts-utils": {
+      "name": "@repo/ts-utils",
+      "version": "0.0.0",
+    },
+    "packages/veldt-codemirror": {
       "name": "codemirror-lang-veldt-deck",
       "version": "0.1.0",
       "dependencies": {
@@ -162,16 +151,6 @@
         "@codemirror/state": "^6.5.2",
         "@codemirror/view": "^6.36.8",
       },
-    },
-    "packages/scryfall_ts_bindings": {
-      "name": "scryfall-ts-bindings",
-      "devDependencies": {
-        "@scryfall/api-types": "^1.0.0-alpha.4",
-      },
-    },
-    "packages/ts-utils": {
-      "name": "@repo/ts-utils",
-      "version": "0.0.0",
     },
     "packages/veldt-schema": {
       "name": "@veldt/schema",
@@ -483,8 +462,6 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
 
-    "@scryfall/api-types": ["@scryfall/api-types@1.0.0-alpha.4", "", {}, "sha512-uxoJPA5r0va3xo1h5Su+0J8ptG1BS7+Uw+67sV7NTBIhR7Ly9cYrRv0un4Q3Z/h+D8jjTWNwablUbDG6zULcVA=="],
-
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.17", "", {}, "sha512-Z92FwKpCtfaW1V0jTU/fh3QzYEZN8wDwrzRIBoADCJfn4mJCNcJN/XegifX7BDrQ8/h9Xh/JnbyMchL0FqXrkg=="],
@@ -703,9 +680,9 @@
 
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
-    "codemirror-lang-cardconfluence": ["codemirror-lang-cardconfluence@workspace:packages/codemirror-lang-cardconfluence"],
+    "codemirror-lang-cardconfluence": ["codemirror-lang-cardconfluence@workspace:packages/card_confluence_codemirror"],
 
-    "codemirror-lang-veldt-deck": ["codemirror-lang-veldt-deck@workspace:packages/codemirror-lang-veldt-deck"],
+    "codemirror-lang-veldt-deck": ["codemirror-lang-veldt-deck@workspace:packages/veldt-codemirror"],
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
 
@@ -987,8 +964,6 @@
 
     "sade": ["sade@1.8.1", "", { "dependencies": { "mri": "^1.1.0" } }, "sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A=="],
 
-    "scryfall-ts-bindings": ["scryfall-ts-bindings@workspace:packages/scryfall_ts_bindings"],
-
     "semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
     "set-cookie-parser": ["set-cookie-parser@3.1.2", "", {}, "sha512-5/r/lTwbJ3zQ+qwdUFZYeRNqda7P5HD8zQKqlSjdGt1/S0cjLAphHusj4Y58ahDtWn/g32xrIS58/ikOvwl0Lw=="],
@@ -1104,8 +1079,6 @@
     "why-is-node-running": ["why-is-node-running@2.3.0", "", { "dependencies": { "siginfo": "^2.0.0", "stackback": "0.0.2" }, "bin": { "why-is-node-running": "cli.js" } }, "sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w=="],
 
     "word-wrap": ["word-wrap@1.2.5", "", {}, "sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA=="],
-
-    "worker-sync": ["worker-sync@workspace:apps/worker_sync"],
 
     "workerd": ["workerd@1.20260710.1", "", { "optionalDependencies": { "@cloudflare/workerd-darwin-64": "1.20260710.1", "@cloudflare/workerd-darwin-arm64": "1.20260710.1", "@cloudflare/workerd-linux-64": "1.20260710.1", "@cloudflare/workerd-linux-arm64": "1.20260710.1", "@cloudflare/workerd-windows-64": "1.20260710.1" }, "bin": { "workerd": "bin/workerd" } }, "sha512-U2sBPPrb9U97sBKnnMN6Kv8p65903P35nwMkPE9vSH/bRuRqkZ3a1EjUw3jV28RhiyXpkLF77Evzw8XimFxyTw=="],
 
