@@ -9,7 +9,7 @@
 	import { uuid_to_string } from '@repo/ts-utils/uuid';
 	import VirtualGrid from './virtual-grid.svelte';
 	import { ResultCard } from './card';
-	import QueryDoc from './query/query-doc.svelte';
+	import CodemirrorQueryDoc from '$components/codemirror-query-doc.svelte';
 
 	let {
 		deck,
@@ -39,8 +39,18 @@
 
 	let anchor = $state<HTMLElement>(null!);
 	let completing = $state(false);
-	let dismissed = $state(false);
-	let highlighted_index = $state<number | null>(null);
+	let dismissed = $derived.by(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		focused;
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		doc;
+		return false;
+	});
+	let highlighted_index = $derived.by<number | null>(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		query;
+		return rows.length === 1 ? 0 : null;
+	});
 
 	const open = $derived(focused && doc !== '' && !completing && !dismissed);
 
@@ -57,16 +67,6 @@
 	// will need to replace the regular card option with deck optin, probably a custom item renderer
 	// make snippet from virtual grid an arg and allow user to provide (in this case with deck context)
 	// This way we can make the displayed quick add cards display wether they have already been included in the ui, potentially even disabling when applicable
-
-	$effect(() => {
-		if (!focused) dismissed = false;
-	});
-
-	// typing re-opens the popover
-	$effect(() => {
-		doc;
-		dismissed = false;
-	});
 
 	$effect(() => {
 		highlighted_index = rows.length === 1 ? 0 : null;
@@ -179,7 +179,7 @@
 </script>
 
 <div bind:this={anchor} class={className}>
-	<QueryDoc
+	<CodemirrorQueryDoc
 		autofocus={false}
 		variant="single_line"
 		{placeholder}

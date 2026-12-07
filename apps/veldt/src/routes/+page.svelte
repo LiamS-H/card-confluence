@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ResultCard } from '$components/card';
-	import Search from '$components/query/query-doc.svelte';
+	import CodemirrorQueryDoc from '$components/codemirror-query-doc.svelte';
 	import VirtualGrid from '$components/virtual-grid.svelte';
 	import { CardDialog } from '$components/card-dialog';
 	import { use_settings } from '$lib/settings';
@@ -58,7 +58,7 @@
 
 <div class="relative h-full">
 	<div class="sticky top-10 z-10 flex-col gap-2 bg-background pt-2">
-		<Search doc={query} {onDocChange} />
+		<CodemirrorQueryDoc doc={query} {onDocChange} />
 		<div class=" flex justify-between">
 			<div class="flex items-center px-2">
 				{#if response.state.loading}

@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { CardImage, CardImageError, CardImageLoading } from '$components/card-img';
 	import { CardTile, CardTileError, CardTileLoading } from '$components/card-tile';
-	import RowResult from '$components/query/row-result.svelte';
+	import { RowResult } from './index';
 	import type { QueryResultRow } from '$lib';
 	import type { Card as CardObj, Print } from '@card-confluence/wasm-browser';
 	import type { Snippet } from 'svelte';
@@ -27,7 +27,7 @@
 		result: QueryResultRow;
 		key?: string;
 		width: string | number;
-		options?: OptionsSnippet | null;
+		options?: OptionsSnippet | undefined;
 		variant: CardVariant;
 		onclick?: undefined | MouseEventHandler<HTMLButtonElement>;
 	} = $props();

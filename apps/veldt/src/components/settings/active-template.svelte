@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { TagDoc } from '$components/tag-doc';
+	import TagDoc from '$components/editor/document/tag-doc.svelte';
 	import { TagDocState } from '$lib/editor';
 	import type { TemplateStruct } from '@veldt/yjs-schema';
 

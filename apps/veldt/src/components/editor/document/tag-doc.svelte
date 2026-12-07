@@ -11,12 +11,17 @@
 	import { query_with_domain } from '$lib/utils/veldt';
 	import type { OptionsSnippet } from '$components/card/result.svelte';
 	import type { TagDocState } from '$lib/editor';
+	import type { CursorTag } from 'codemirror-lang-veldt-deck';
 
-	const { jump_to_query, doc_state, options } = $props<{
+	const {
+		jump_to_query,
+		doc_state,
+		options
+	}: {
 		jump_to_query?: ((query: string) => void) | undefined;
 		doc_state: TagDocState;
 		options?: OptionsSnippet;
-	}>();
+	} = $props();
 
 	let editorContainer: HTMLDivElement;
 
@@ -31,10 +36,12 @@
 
 	const response = $derived(data.response.state);
 
+	function get_tag(tag: CursorTag) {
+		if (!('label' in tag.tag)) return ':domain:';
+		return tag.tag.scope + ':' + tag.tag.label;
+	}
 	// svelte-ignore state_referenced_locally
-	let last_tag_label = doc_state.cursor_tag
-		? doc_state.cursor_tag.tag.scope + ':' + doc_state.cursor_tag.tag.label
-		: null;
+	let last_tag_label = doc_state.cursor_tag ? get_tag(doc_state.cursor_tag) : null;
 
 	$effect(() => {
 		const current_tag = doc_state.cursor_tag;
@@ -42,11 +49,12 @@
 			last_tag_label = null;
 			return;
 		}
-		const new_label = current_tag.tag.scope + ':' + current_tag.tag.label;
+		const new_label = get_tag(current_tag);
 		if (new_label === last_tag_label) {
 			return;
 		}
 		last_tag_label = new_label;
+		if (doc_state.cursor_tag === null) return;
 		if (doc_state.cursor_tag.key === 'domain') {
 			data.query_now({ query: current_tag.tag.query });
 		} else {
@@ -56,9 +64,12 @@
 
 	$effect(() => {
 		const view = doc_state.view;
+		// because we want the state controlled and created without a div, we need to do this.
+		// eslint-disable-next-line svelte/no-dom-manipulating
 		editorContainer.appendChild(view.dom);
 
 		return () => {
+			// eslint-disable-next-line svelte/no-dom-manipulating
 			editorContainer.removeChild(view.dom);
 		};
 	});
@@ -122,7 +133,7 @@
 					<span
 						class="flex flex-1 items-center justify-center bg-foreground text-xl text-background"
 					>
-						{doc_state.cursor_tag.key === 'domain' ? 'domain' : doc_state.cursor_tag.tag.label}
+						{'label' in doc_state.cursor_tag.tag ? doc_state.cursor_tag.tag.label : 'domain'}
 					</span>
 					{#if jump_to_query !== undefined}
 						{const tag_query = $derived(doc_state.cursor_tag.tag.query.trim())}

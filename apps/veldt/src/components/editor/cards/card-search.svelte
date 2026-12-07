@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { use_query, type QueryResultRow } from '$lib';
-	import Search from '$components/query/query-doc.svelte';
+	import CodemirrorQueryDoc from '$components/codemirror-query-doc.svelte';
 	import VirtualGrid from '$components/virtual-grid.svelte';
 	import { Button } from '$components/ui/button';
 	import type { DeckZone } from '@veldt/yjs-schema';
@@ -30,6 +30,7 @@
 			params.delete('q');
 		}
 
+		//eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(`${page.url.pathname}/?${params.toString()}`, {
 			keepFocus: true,
 			noScroll: true,
@@ -41,8 +42,7 @@
 	let data = use_query(() => ({ query }), 500);
 
 	afterNavigate(() => {
-		// skip navigations we triggered ourselves via onDocChange
-		// @ts-expect-error
+		// @ts-expect-error; the type does exists just not getting type suggested
 		if (page.state.from_search_box) return;
 
 		const new_query = query_with_domain(deck.tag_doc.parsed, page.url.searchParams.get('q') ?? '');
@@ -64,7 +64,7 @@
 <!-- <div class="flex h-[calc(svh-300px)] max-h-[calc(svh-300px)] flex-col"> -->
 <div class="relative flex flex-col">
 	<div class="sticky top-20 z-10 flex-col gap-2 bg-background pt-2">
-		<Search doc={search_query} {onDocChange} />
+		<CodemirrorQueryDoc deck={deck.tag_doc.parsed} doc={search_query} {onDocChange} />
 		<div class="flex justify-between pt-px">
 			<div class="flex items-center px-2">
 				{#if response.state.loading}
@@ -100,6 +100,7 @@
 		</div>
 	</div>
 	{#if !response.state.loading && !response.state.error}
+		{@const rows = response.state.result.rows}
 		<VirtualGrid
 			itemHeight={variant === 'img-full' ? undefined : 40}
 			length={response.state.result.rows.length}
@@ -107,7 +108,7 @@
 			overscan={10}
 		>
 			{#snippet item({ index, viewportRow, col })}
-				{@const result = (response.state as any).result.rows.at(index) as QueryResultRow}
+				{@const result = rows.at(index) as QueryResultRow}
 				{const in_deck = $derived(
 					deck.cards.get_card_counts(uuid_to_string(result.oracle_id))[
 						zone === 'mainboard' ? zone : 'total'

@@ -2,5 +2,6 @@
 // it accepts a width but may display in various heights depending on the type of representation
 import ResultCard from './result.svelte';
 import CardOptions from './options.svelte';
+import RowResult from './row-result.svelte'
 
-export { ResultCard, CardOptions };
+export { ResultCard, CardOptions, RowResult };

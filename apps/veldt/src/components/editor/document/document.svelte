@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { TagDoc } from '$components/tag-doc';
+	import TagDoc from './tag-doc.svelte';
 	import { use_deck_edit } from '$lib/editor';
 	import CardOptionsDeck from '../card-options-deck.svelte';
 
-	const { jump_to_query } = $props<{
+	const {
+		jump_to_query
+	}: {
 		jump_to_query: (query: string) => void;
-	}>();
+	} = $props();
 
 	const deck = use_deck_edit();
 </script>

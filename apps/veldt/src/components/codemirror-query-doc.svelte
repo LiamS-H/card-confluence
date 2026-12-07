@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
+	import { Compartment, EditorState, type Extension } from '@codemirror/state';
 	import { EditorView, placeholder as PlaceholderExtension } from '@codemirror/view';
 	import { cardconfluenceWithContext } from 'codemirror-lang-cardconfluence';
 	import { query_client } from '$lib';
 	import { veldt_style_extensions, type CodemirrorVeldtStyleVariant } from '$lib/codemirror';
 	import type * as Veldt from 'codemirror-lang-veldt-deck';
 	import { completionStatus } from '@codemirror/autocomplete';
-	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	// TODO: make the with domain completion work
 
