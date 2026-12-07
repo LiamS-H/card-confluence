@@ -55,13 +55,19 @@
 			extensions: [
 				cardconfluenceWithContext({
 					complete: async (pos) => {
-						const query = getDoc();
-						return await query_client.autocomplete(
+						const domain = deck?.domain ?? '';
+						let query = domain + ' (';
+						const prefix_length = query.length;
+						query += getDoc() + ')';
+
+						const { from, to, options } = await query_client.autocomplete(
 							{
 								query
 							},
-							pos
+							pos + prefix_length
 						);
+
+						return { options, from: from - prefix_length, to: to - prefix_length };
 					}
 				}),
 				PlaceholderExtension(placeholder),
