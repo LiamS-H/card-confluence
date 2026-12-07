@@ -83,9 +83,10 @@
 		<span>{tag.parsed.label}</span>
 		{#each typedEntries(tag.cards) as [oracle_id, stack] (oracle_id)}
 			{@const oracle_uuid = string_to_uuid(oracle_id as string) as Uint8Array}
-			{#each typedEntries(stack) as [vkey, count]}
+			{#each typedEntries(stack) as [vkey, count] (vkey)}
 				{@const print = parseVariantKey(vkey as string)}
 				{@const print_uuid = string_to_uuid(print?.printing as string) as Uint8Array}
+				<!-- eslint-disable-next-line svelte/require-each-key -- simple cloning for img -->
 				{#each { length: count } as _}
 					<ResultCard
 						{variant}

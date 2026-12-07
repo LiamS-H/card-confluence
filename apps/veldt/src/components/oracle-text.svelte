@@ -13,6 +13,7 @@
 </script>
 
 <p bind:this={ref} class={cn('flex flex-col', className)} {...restProps}>
+	<!-- eslint-disable-next-line svelte/require-each-key -- lines are completely recalculated on text change -->
 	{#each text.split('\n') as line}
 		<OracleSpan text={line} />
 	{/each}

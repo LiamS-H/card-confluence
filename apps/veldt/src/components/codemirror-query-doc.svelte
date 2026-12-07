@@ -16,6 +16,7 @@
 		view = $bindable(),
 		focused = $bindable(false),
 		autofocus = true,
+		// eslint-disable-next-line no-useless-assignment -- bindable so only assigned here
 		completing = $bindable(false),
 		placeholder = '',
 		variant = 'default',

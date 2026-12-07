@@ -30,6 +30,7 @@ export function clear_hovered_card() {
 
 $effect.root(() => {
 	$effect(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- watching url to reset hover on change
 		page.url;
 		hovered_card = null;
 	});

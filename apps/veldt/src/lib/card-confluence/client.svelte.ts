@@ -357,7 +357,7 @@ class QueryClient {
 
 	public request_query(query: QueryRequest): QueryResponse {
 		const key = query_to_string(query);
-		let slot = this.query_slot(query);
+		const slot = this.query_slot(query);
 		if (slot.in_flight) {
 			return slot;
 		}

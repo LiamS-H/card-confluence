@@ -1,4 +1,5 @@
 <script module lang="ts">
+	// eslint-disable-next-line @typescript-eslint/no-namespace -- matching a third party type library which uses a namespace
 	namespace ScryfallList {
 		export type ScryfallCardSymbol = {
 			object: 'card_symbol';
@@ -111,8 +112,8 @@
 				return {};
 			}
 			const map: Record<string, string> = {};
-			json.data.forEach((sym: any) => {
-				map[sym.symbol] = sym.svg_uri;
+			json.data.forEach((sym) => {
+				map[sym.symbol] = sym.svg_uri ?? '';
 			});
 			return map;
 		})
@@ -194,12 +195,14 @@
 {/snippet}
 
 {#await scryfallSymbolsPromise}
-	<span class={cn('', className)} {...restProps}>{text}</span>
+	<span bind:this={ref} class={cn('', className)} {...restProps}>{text}</span>
 {:then symbols}
-	<span class={cn('', className)} {...restProps}>
+	<span bind:this={ref} class={cn('', className)} {...restProps}>
+		<!-- eslint-disable-next-line svelte/require-each-key -- token are completely recalculated on text change -->
 		{#each parseTokens(text, symbols) as token}
 			{#if token.type === 'reminder'}
 				<span class="text-muted-foreground italic">
+					<!-- eslint-disable-next-line svelte/require-each-key -- token are completely recalculated on text change -->
 					{#each token.children as child}{@render inline(child)}{/each}
 				</span>
 			{:else}

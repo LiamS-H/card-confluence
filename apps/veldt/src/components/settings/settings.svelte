@@ -1,13 +1,15 @@
 <script lang="ts">
 	// TODO: lots of cleaup to this:
 	// replace basic inputs with the same input as the title from the deck
-	import { get_local_settings, get_settings, set_local_settings } from '$lib/settings';
-	import { use_config } from '$lib/sync/use-config.svelte';
+	import { get_settings, set_local_settings } from '$lib/settings';
+	// import { use_config } from '$lib/sync/use-config.svelte';
 	import { Button } from '$components/ui/button';
 	import DbStatus from '$components/db-status.svelte';
 
 	const merged_settings = get_settings(null);
-	const configState = use_config();
+	// uncomment when config gets global setting defintions
+	// will probably need to redo the ux to reflect global and local overrides
+	// const configState = use_config();
 
 	const deck_card_variant_options = ['img', 'img-full', 'tile'] as const;
 	const search_card_variant_options = ['img-full', 'tile'] as const;
@@ -24,6 +26,7 @@
 		<div class="flex items-center gap-2">
 			<span class="text-lg font-medium">Deck Card Type</span>
 			<div class="flex gap-2">
+				<!--  eslint-disable-next-line svelte/require-each-key -->
 				{#each deck_card_variant_options as option}
 					{const active = $derived(option === merged_settings.cards.deckVariant)}
 					<Button
@@ -43,6 +46,7 @@
 		<div class="flex items-center gap-2">
 			<span class="text-lg font-medium">Search Card Type</span>
 			<div class="flex gap-2">
+				<!-- eslint-disable-next-line svelte/require-each-key -- const -->
 				{#each search_card_variant_options as option}
 					{const active = $derived(option === merged_settings.cards.searchVariant)}
 					<Button

@@ -5,9 +5,11 @@
 	import ViewDropdown from './view-dropdown.svelte';
 	import Zone from './zone.svelte';
 
-	const { jump_to_query } = $props<{
+	const {
+		jump_to_query
+	}: {
 		jump_to_query: (query: string) => void;
-	}>();
+	} = $props();
 
 	const deck = use_deck_edit();
 
@@ -38,21 +40,21 @@
 {:else}
 	<div class="flex w-full flex-col gap-2">
 		<div class="flex flex-col">
-			<Zone zone={'mainboard'} {view_id} {width} />
+			<Zone zone="mainboard" {view_id} {width} />
 		</div>
 		{#if deck.format_details.sideboard}
 			<div class="flex w-full flex-col">
 				<div class="border-y-2 border-secondary text-secondary">
 					<span>sideboard</span>
 				</div>
-				<Zone zone={'sideboard'} {view_id} {width} />
+				<Zone zone="sideboard" {view_id} {width} />
 			</div>
 		{/if}
 		<div class="flex w-full flex-col">
 			<div class="w-full border-y-2 border-primary text-primary">
 				<span>considering</span>
 			</div>
-			<Zone zone={'considering'} {view_id} {width} />
+			<Zone zone="considering" {view_id} {width} />
 		</div>
 
 		<div class="h-full"></div>

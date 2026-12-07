@@ -86,7 +86,7 @@ export const formats: FormatDef[] = [
 			...default_format_details,
 			maxcopies: null,
 			mindeck: 40,
-			maxsideboard: null as any,
+			maxsideboard: 99,
 			legality_query: ''
 		}
 	}
@@ -97,11 +97,7 @@ export const format_details: Record<string, FormatDetails> = Object.fromEntries(
 );
 
 function norm(s: string) {
-	return s
-		.toLowerCase()
-		.replace(/[_\-]+/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
+	return s.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // searchable copy of each format: normalized text for matching, def attached for display

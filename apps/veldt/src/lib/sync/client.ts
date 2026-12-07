@@ -7,7 +7,8 @@ import {
 	type DecksRootMap,
 	type ConfigStruct,
 	getConfigRoot,
-	type TemplateSerialized
+	type TemplateSerialized,
+	type DeckStruct
 } from '@veldt/yjs-schema';
 
 import { Channel } from '@repo/ts-utils/browser/channel';
@@ -77,7 +78,7 @@ class SyncClient {
 
 		const { promise, resolve } = Promise.withResolvers<string>();
 
-		function observer(e: Y.YMapEvent<any>) {
+		function observer(e: Y.YMapEvent<DeckStruct>) {
 			if (!e.keysChanged.has(id)) {
 				return;
 			}

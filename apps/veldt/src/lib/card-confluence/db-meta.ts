@@ -32,9 +32,11 @@ export async function get_remote_metadata(
 	try {
 		data = await response.json();
 	} catch (e) {
-		//@ts-expect-error
-		const message = e?.message;
-		return [null, { type: 'json_malformed', message: `JSON Error: ${message}`, cause: e }];
+		if (e instanceof SyntaxError) {
+			const message = e?.message;
+			return [null, { type: 'json_malformed', message: `JSON Error: ${message}`, cause: e }];
+		}
+		return [null, { type: 'json_malformed', message: `JSON Error: couln't get json`, cause: e }];
 	}
 	return [data, null];
 }

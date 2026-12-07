@@ -1,3 +1,4 @@
+/*  eslint-disable svelte/prefer-svelte-reactivity -- performant file with custom state management */
 // TODO: This is a massive file, but with very coupled logic
 import type { TagDocState, TagDocStateOnParsedCallback } from '$lib/editor/tag-doc.svelte';
 import {

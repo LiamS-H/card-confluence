@@ -44,7 +44,7 @@
 		{/snippet}
 	</Popover.Trigger>
 	<Popover.Content class="w-80">
-		<Card.Root intent={'secondary'}>
+		<Card.Root intent="secondary">
 			<Card.Body>
 				<span class="w-full text-xl">Current Data - {status.data} </span>
 

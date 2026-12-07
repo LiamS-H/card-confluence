@@ -26,7 +26,7 @@
 </script>
 
 <ul class="max-h-72 overflow-y-auto">
-	{#each decks.ids as id}
+	{#each decks.ids as id (id)}
 		{const deck_query = $derived(use_deck_meta(() => id))}
 		{#if deck_query.deck.error === null}
 			<li>

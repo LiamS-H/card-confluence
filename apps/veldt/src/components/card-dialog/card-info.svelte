@@ -24,9 +24,10 @@
 	const active_print = $derived(card.prints[print_index] ?? null);
 </script>
 
+<!-- eslint-disable svelte/require-each-key -->
 {#snippet printing({ print }: { print: DetailedCard['prints'][number] })}
 	{const selected = print.scryfall_id === active_print?.scryfall_id}
-	<div class={`group flex w-full flex-wrap justify-between px-2`}>
+	<div class="group flex w-full flex-wrap justify-between px-2">
 		<div
 			class={`flex flex-1 items-center gap-2 capitalize ${selected ? 'text-muted-foreground' : ''}`}
 		>
@@ -155,7 +156,7 @@
 			{#if card.rulings}
 				<ul class="flex flex-col items-center">
 					{const grouped = rulings_grouped(card.rulings)}
-					{#each grouped as ruling}
+					{#each grouped as ruling (ruling.oracle_id)}
 						<li class="p1 flex max-w-96 flex-col items-end">
 							<ul class="flex flex-col gap-1">
 								{#each ruling.comments as comment}

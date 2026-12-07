@@ -45,6 +45,7 @@
 	}
 
 	$effect(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- used to listen to parsed
 		parsed;
 		pre
 			?.querySelector(`mark[data-match="${index}"]`)
@@ -71,11 +72,18 @@
 	<Button {disabled} onclick={() => step(1)}>+</Button>
 </div>
 
-<pre
-	bind:this={pre}
-	class="w-full overflow-x-auto">{#each parsed.segments as s}{#if s.match === 0}{s.text}{:else}<mark
+<pre bind:this={pre} class="w-full overflow-x-auto">
+	<!-- eslint-disable-next-line svelte/require-each-key -- parsed always rebuilt - perfomance critical -->
+	{#each parsed.segments as s}
+		{#if s.match === 0}
+			{s.text}
+		{:else}
+			<mark
 				data-match={s.match}
 				data-current={s.match === index ? '' : undefined}
-				class="scroll-mt-12 bg-secondary text-foreground data-current:bg-primary data-current:text-primary-foreground"
-				>{s.text}</mark
-			>{/if}{/each}</pre>
+				class="scroll-mt-12 bg-secondary text-foreground data-current:bg-primary data-current:text-primary-foreground">
+				    {s.text}
+				</mark>
+		{/if}
+	{/each}
+</pre>

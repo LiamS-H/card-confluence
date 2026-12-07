@@ -31,6 +31,7 @@
 		const params = new URL(page.url).searchParams;
 		params.delete('card');
 		params.delete('print');
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- too generic for this to help
 		goto(`${page.url.pathname}?${params.toString()}`, {
 			keepFocus: true,
 			noScroll: true,
@@ -95,7 +96,7 @@
 							<Accordion.Trigger>Deck Tags</Accordion.Trigger>
 							<Accordion.Content class="flex flex-col gap-2">
 								<ul class="flex flex-wrap gap-1">
-									{#each matched_tags as tag}
+									{#each matched_tags as tag (tag)}
 										<Button variant="full" intent="secondary" size="xs">
 											{tag.label}
 											-
@@ -103,7 +104,7 @@
 									{/each}
 								</ul>
 								<ul class="flex flex-wrap gap-1">
-									{#each unmatched_tags as tag}
+									{#each unmatched_tags as tag (tag)}
 										<Button size="xs">
 											{tag.label}
 											+

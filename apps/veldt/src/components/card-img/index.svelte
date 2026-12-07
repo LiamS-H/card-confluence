@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Print, Card } from '@card-confluence/wasm-browser';
+	import type { MouseEventHandler } from 'svelte/elements';
 	import Illustration from './illustration.svelte';
 	import Error from './error.svelte';
 	import MultiFaced from './multi-faced.svelte';
@@ -12,7 +13,7 @@
 		  }
 		| {
 				href?: undefined;
-				onclick: () => void;
+				onclick: MouseEventHandler<HTMLButtonElement>;
 		  };
 
 	const {

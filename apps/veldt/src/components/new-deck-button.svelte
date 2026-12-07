@@ -68,7 +68,9 @@
 		maxsideboard: undefined
 	});
 
-	let enabled = $derived(title && template_id && (cannonical_format || hasDetailsOpened));
+	let enabled = $derived(
+		!isLoading && title && template_id && (cannonical_format || hasDetailsOpened)
+	);
 
 	async function create() {
 		isLoading = true;
@@ -102,8 +104,8 @@
 		{/snippet}
 	</Popover.Trigger>
 	<Popover.Content class="w-80">
-		<Card.Root intent={'default'} class="w-full">
-			<Card.Header class="border-2" intent={'default'}
+		<Card.Root intent="default" class="w-full">
+			<Card.Header class="border-2" intent="default"
 				><span class="text-xl">new deck</span></Card.Header
 			>
 			<Card.Body class="gap-2">
@@ -223,7 +225,7 @@
 				{#if template !== null}
 					{@const deck = parseVeldtDeck(template.template)}
 					<div class="flex flex-col">
-						{#each deck.views as view_id}
+						{#each deck.views as view_id (view_id)}
 							{@const view = deck.objects.get(view_id) as View}
 							<div class="">
 								<span>{view_id}</span>

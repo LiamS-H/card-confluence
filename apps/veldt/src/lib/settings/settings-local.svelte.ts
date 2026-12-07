@@ -38,14 +38,16 @@ function load_initial_settings(): LocalSettings {
 	try {
 		const string = window.localStorage.getItem(key);
 		if (string) return JSON.parse(string);
-	} catch {}
+	} catch {
+		//handle
+	}
 
 	const defaults = get_default_local_settings();
 	window.localStorage.setItem(key, JSON.stringify(defaults));
 	return defaults;
 }
 
-let shared_settings = $state<LocalSettings>(load_initial_settings());
+const shared_settings = $state<LocalSettings>(load_initial_settings());
 
 if (typeof window !== 'undefined') {
 	LocalSettingsChannel.onmessage((event) => {

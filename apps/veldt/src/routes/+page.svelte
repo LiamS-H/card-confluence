@@ -7,7 +7,7 @@
 	import CodemirrorQueryDoc from '$components/codemirror-query-doc.svelte';
 	import VirtualGrid from '$components/virtual-grid.svelte';
 	import { CardDialog } from '$components/card-dialog';
-	import { use_settings } from '$lib/settings';
+	import { get_local_settings, use_settings } from '$lib/settings';
 	import { string_to_uuid } from '@repo/ts-utils/uuid';
 
 	let query = $derived(page.url.searchParams.get('q') ?? '');
@@ -39,6 +39,14 @@
 	const {
 		cards: { searchVariant: variant }
 	} = use_settings();
+
+	$effect(() => {
+		console.log('local', get_local_settings().cards.searchVariant);
+	});
+
+	$effect(() => {
+		console.log('merged', variant);
+	});
 </script>
 
 <CardDialog

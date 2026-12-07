@@ -23,6 +23,7 @@ export function use_settings(): VeldtSettings {
 
 /** for syncronous access to the same data as use_settings, require manual deck context */
 export function get_settings(deck: DeckEditInterface | null): VeldtSettings {
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars  -- remove this once base gets settings and integrated
 	const base = use_config();
 	const local = get_local_settings();
 

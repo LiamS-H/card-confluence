@@ -50,7 +50,7 @@
 	</Popover.Trigger>
 	<Popover.Content class="w-fit">
 		<ul class="flex flex-col -space-y-1">
-			{#each views as view_option}
+			{#each views as view_option (view_option)}
 				<li>
 					<Button
 						intent="secondary"

@@ -29,7 +29,7 @@
 </script>
 
 <div class="flex w-fit flex-col">
-	{#each zones as zone}
+	{#each zones as zone (zone)}
 		<CardOptionsFullZone {zone} {oracle_id} {scryfall_id} count={counts[zone]} />
 	{/each}
 </div>

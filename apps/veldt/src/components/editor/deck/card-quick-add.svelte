@@ -8,9 +8,11 @@
 	import { Button } from '$components/ui/button';
 	import { use_deck_edit } from '$lib/editor';
 
-	const { jump_to_query } = $props<{
+	const {
+		jump_to_query
+	}: {
 		jump_to_query: (query: string) => void;
-	}>();
+	} = $props();
 
 	const deck = use_deck_edit();
 </script>
@@ -40,7 +42,7 @@
 		bind:focused
 		bind:inputValue
 		deck={deck.tag_doc.parsed}
-		placeholder={'card'}
+		placeholder="card"
 	/>
 	<Button
 		class="-ml-1"

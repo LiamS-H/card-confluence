@@ -22,14 +22,14 @@
 	style={variant !== 'img-full' ? `columns: ${width}px` : undefined}
 	class={variant === 'img-full' ? 'flex max-w-full flex-wrap' : ''}
 >
-	{#each child_ids as item_id}
+	{#each child_ids as item_id (item_id)}
 		{@const item = view.items_map.get(item_id)}
 		{#if item}
 			<div>
 				{#if item.object === 'group'}
 					<span>{item.parsed.label}</span>
 					<div class="flex break-inside-avoid flex-col flex-nowrap">
-						{#each item.children as child_id}
+						{#each item.children as child_id (child_id)}
 							{@const child = view.items_map.get(child_id)}
 							{#if child && child.object !== 'group'}
 								<Tag tag={child} {width} {variant} {zone} />

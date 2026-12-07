@@ -61,9 +61,17 @@
 			set_hovered_card({ card: result.oracle_id, print: print.scryfall_id });
 		}}
 
+		{#snippet card_image()}
+			{#if onclick}
+				<CardImage {onclick} {card} {print} {width} class={className} />
+			{:else}
+				<CardImage {href} {card} {print} {width} class={className} />
+			{/if}
+		{/snippet}
+
 		{#if variant === 'img-full'}
 			<div role="tooltip" class="relative" style:width={`${width}px`}>
-				<CardImage {...actions} {card} {print} {width} class={className} />
+				{@render card_image()}
 				<div class="absolute bottom-0 left-0 z-10">
 					{@render options({ card, print })}
 				</div>
@@ -78,7 +86,7 @@
 				class="relative mb-[-125%]"
 				style:width={`${width}px`}
 			>
-				<CardImage {...actions} {card} {print} {width} class={className} />
+				{@render card_image()}
 			</div>
 		{:else if variant === 'tile'}
 			<div

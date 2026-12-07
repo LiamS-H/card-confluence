@@ -8,7 +8,7 @@
 	import { use_deck_edit_provider } from '$lib/editor';
 	import CardSearch from './cards/card-search.svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { replaceState } from '$app/navigation';
 	import CardDialog from './card-dialog-deck.svelte';
 
 	const { deck }: { deck: DeckStruct } = $props();
@@ -19,10 +19,16 @@
 	let title_string = $state('loading');
 
 	$effect(() => {
-		title_string = title.toJSON();
-		title.observe(() => {
+		function sync() {
 			title_string = title.toJSON();
-		});
+		}
+
+		sync();
+		title.observe(sync);
+
+		return () => {
+			title.unobserve(sync);
+		};
 	});
 
 	const views = ['deck', 'tags', 'card +'] as const;
@@ -31,32 +37,33 @@
 	const active_tab_index = $derived(Number(page.url.searchParams.get('tab')) || 0);
 	const view = $derived<ViewType>(views[active_tab_index] ?? views[0]);
 
-	function switch_tab(index: number) {
-		const params = new URLSearchParams(page.url.searchParams);
-		params.set('tab', index.toString());
+	function update_params(mutate: (params: URLSearchParams) => void) {
+		const url = new URL(page.url);
+		mutate(url.searchParams);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- coming from a known url
+		replaceState(url, page.state);
+	}
 
-		goto(`?${params.toString()}`, {
-			keepFocus: true,
-			noScroll: true,
-			replaceState: true
+	function switch_tab(index: number) {
+		update_params((params) => {
+			if (index === 0) {
+				params.delete('tab');
+			} else {
+				params.set('tab', index.toString());
+			}
 		});
 	}
 
 	function jump_to_query(query: string) {
-		const params = new URLSearchParams(page.url.searchParams);
+		update_params((params) => {
+			const trimmed = query.trim();
+			if (trimmed) {
+				params.set('q', trimmed);
+			} else {
+				params.delete('q');
+			}
 
-		if (query) {
-			params.set('q', query.trim());
-		} else {
-			params.delete('q');
-		}
-
-		params.set('tab', '2');
-
-		goto(`?${params.toString()}`, {
-			keepFocus: true,
-			noScroll: true,
-			replaceState: true
+			params.set('tab', '2');
 		});
 	}
 </script>

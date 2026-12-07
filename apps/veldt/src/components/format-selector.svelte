@@ -4,6 +4,7 @@
 
 	let {
 		value = $bindable(''),
+		// eslint-disable-next-line no-useless-assignment -- bindable read outside component
 		highlighted = $bindable(null),
 		placeholder = ''
 	}: {

@@ -136,9 +136,7 @@ export async function handle_query_request(
 	// 	timer = now;
 	// }
 
-	function timed_print(text: string) {
-		text;
-	}
+	function timed_print(_: string) {}
 	let message!: QueryWorkerResponse;
 	try {
 		const cache = await local_cache;
