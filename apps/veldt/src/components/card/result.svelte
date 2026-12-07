@@ -92,11 +92,11 @@
 			>
 				{@render options({ print, card })}
 				{#if actions.onclick}
-					<button class="flex grow" {...actions}>
+					<button class="flex min-w-0 grow" {...actions}>
 						<CardTile {card} />
 					</button>
 				{:else}
-					<a class="flex grow" {...actions} data-sveltekit-noscroll>
+					<a class="flex min-w-0 grow" {...actions} data-sveltekit-noscroll>
 						<CardTile {card} />
 					</a>
 				{/if}
